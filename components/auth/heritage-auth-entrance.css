@@ -35,6 +35,39 @@
   --auth-delay: 1.25s;
 }
 
+/* Login only: keep the mark small enough that the form fits the viewport. */
+.auth-fit .auth-entrance__brand img {
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+}
+
+.auth-fit .auth-entrance__brand .font-display {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+@media (max-height: 700px) {
+  .auth-fit .auth-entrance__brand img {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+
+  .auth-fit .auth-entrance__brand .font-display {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-height: 800px) {
+  .auth-fit .auth-entrance__brand img {
+    width: 4rem !important;
+    height: 4rem !important;
+  }
+
+  .auth-fit .auth-entrance__brand .font-display {
+    font-size: 1.875rem;
+  }
+}
+
 @keyframes auth-entrance-rise {
   from {
     opacity: 0;

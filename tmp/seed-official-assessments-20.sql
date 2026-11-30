@@ -1,0 +1,248 @@
+-- Reseed official pre/post assessments to 20 questions (incl. Guess Who images).
+ALTER TABLE public.questions ADD COLUMN IF NOT EXISTS prompt_image_path TEXT;
+
+-- ===== PRE =====
+INSERT INTO public.assessments (id, type, title, instructions, review_status)
+VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'pre', 'Pre-Assessment', 'Measure baseline knowledge before the learning experience. Choose the best answer for each question. 1 point per question.', 'approved')
+ON CONFLICT (type) DO UPDATE SET
+  title = EXCLUDED.title,
+  instructions = EXCLUDED.instructions,
+  review_status = 'approved';
+
+DELETE FROM public.questions q
+USING public.assessments a
+WHERE q.assessment_id = a.id AND a.type = 'pre';
+
+INSERT INTO public.questions (
+  id, assessment_id, prompt, prompt_hiligaynon, prompt_image_path, sort_order, review_status
+) VALUES
+('b1000000-0000-4000-8000-000000000001', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is Tikum Kadlum?', 'Sin-o si Tikum Kadlum?', NULL, 1, 'approved'),
+('b1000000-0000-4000-8000-000000000002', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What happened when Paiburong cut the unusual bamboo?', 'Ano ang natabo sang gin-utod ni Paiburong ang indi ordinaryo nga kawayan?', NULL, 2, 'approved'),
+('b1000000-0000-4000-8000-000000000003', (SELECT id FROM public.assessments WHERE type = 'pre'), 'How did Amburukay keep Matan-ayon and Saranggaon?', 'Paano gintago kag ginpadaku ni Amburukay sanday Matan-ayon kag Saranggaon?', NULL, 3, 'approved'),
+('b1000000-0000-4000-8000-000000000004', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What did Labaw Donggon need to obtain from Amburukay?', 'Ano ang kinahanglan makuha ni Labaw Donggon gikan kay Amburukay?', NULL, 4, 'approved'),
+('b1000000-0000-4000-8000-000000000005', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What was the significance of the gold medallion in Derikaryong Pada?', 'Ano ang kahulugan sang bulawan nga medalyon sa Derikaryong Pada?', NULL, 5, 'approved'),
+('b1000000-0000-4000-8000-000000000006', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What makes Balanakon different from an ordinary warrior?', 'Ano ang nakatuhay kay Balanakon kumpara sa ordinaryo nga bagani?', NULL, 6, 'approved'),
+('b1000000-0000-4000-8000-000000000007', (SELECT id FROM public.assessments WHERE type = 'pre'), 'In Kalampay, what does Masangladon transform into an island?', 'Sa Kalampay, ano ang ginliwat ni Masangladon nga maging isla?', NULL, 7, 'approved'),
+('b1000000-0000-4000-8000-000000000008', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What happens to Labaw Donggon in Pahagunong?', 'Ano ang natabo kay Labaw Donggon sa Pahagunong?', NULL, 8, 'approved'),
+('b1000000-0000-4000-8000-000000000009', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Where is Sinagnayan''s life-force concealed?', 'Diin nakatago ang kabuhi o ginhawa ni Sinagnayan?', NULL, 9, 'approved'),
+('b1000000-0000-4000-8000-000000000010', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is Nagmalitong Yawa, also frequently called Mali?', 'Sin-o si Nagmalitong Yawa, nga masami man ginatawag nga Mali?', NULL, 10, 'approved'),
+('b1000000-0000-4000-8000-000000000011', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What is the tuos in the Pagbalukat ka Biday story?', 'Ano ang "tuos" sa istorya sang Pagbalukat ka Biday?', NULL, 11, 'approved'),
+('b1000000-0000-4000-8000-000000000012', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What happens during the Hungaw story?', 'Ano ang natabo sa istorya sang Hungaw?', NULL, 12, 'approved'),
+('b1000000-0000-4000-8000-000000000013', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What happens to Mali during Ginlawan?', 'Ano ang natabo kay Mali sa Ginlawan?', NULL, 13, 'approved'),
+('b1000000-0000-4000-8000-000000000014', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What is the purpose of the alayaw tree in Alayaw?', 'Ano ang katuyoan sang kahoy nga alayaw sa Alayaw?', NULL, 14, 'approved'),
+('b1000000-0000-4000-8000-000000000015', (SELECT id FROM public.assessments WHERE type = 'pre'), 'What does Nagbuhis reveal about Mali?', 'Ano ang ginapahayag ni Nagbuhis nahanungod kay Mali?', NULL, 15, 'approved'),
+('b1000000-0000-4000-8000-000000000016', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/taghuy.png?v=2', 16, 'approved'),
+('b1000000-0000-4000-8000-000000000017', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/amburukay.png?v=2', 17, 'approved'),
+('b1000000-0000-4000-8000-000000000018', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/mali.png?v=2', 18, 'approved'),
+('b1000000-0000-4000-8000-000000000019', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/golden-lion.png?v=2', 19, 'approved'),
+('b1000000-0000-4000-8000-000000000020', (SELECT id FROM public.assessments WHERE type = 'pre'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/humadapnon.png', 20, 'approved');
+
+INSERT INTO public.question_options (
+  id, question_id, label, label_hiligaynon, sort_order, is_correct
+) VALUES
+('b2000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'A powerful underworld being', 'Isa ka gamhanan nga tinuga sa idalom sang duta', 1, false),
+('b2000000-0000-4000-8000-000000000002', 'b1000000-0000-4000-8000-000000000001', 'An extraordinary dog belonging to Datu Paiburong', 'Isa ka pinasahi nga ayam ni Datu Paiburong', 2, true),
+('b2000000-0000-4000-8000-000000000003', 'b1000000-0000-4000-8000-000000000001', 'A rival of Labaw Donggon', 'Isa ka kaaway ni Labaw Donggon', 3, false),
+('b2000000-0000-4000-8000-000000000004', 'b1000000-0000-4000-8000-000000000001', 'A ritual specialist', 'Isa ka babaylan', 4, false),
+('b2000000-0000-4000-8000-000000000005', 'b1000000-0000-4000-8000-000000000002', 'He discovered a hidden treasure', 'Nakatukib sia sang tago nga manggad', 1, false),
+('b2000000-0000-4000-8000-000000000006', 'b1000000-0000-4000-8000-000000000002', 'The bamboo transformed into an island', 'Ang kawayan nahimo nga isa ka isla', 2, false),
+('b2000000-0000-4000-8000-000000000007', 'b1000000-0000-4000-8000-000000000002', 'It caused a dispute because the bamboo belonged to Makabagting and Amburukay', 'Nagtuga ini sang banggianay kay ang kawayan ila nanday Makabagting kag Amburukay', 3, true),
+('b2000000-0000-4000-8000-000000000008', 'b1000000-0000-4000-8000-000000000002', 'Tikum Kadlum became ill', 'Nagmasakit si Tikum Kadlum', 4, false),
+('b2000000-0000-4000-8000-000000000009', 'b1000000-0000-4000-8000-000000000003', 'In a golden chamber as binukot', 'Sa isa ka bulawan nga kuwarto bilang binukot', 1, true),
+('b2000000-0000-4000-8000-000000000010', 'b1000000-0000-4000-8000-000000000003', 'In an underworld kingdom', 'Sa isa ka ginharian sa idalom sang duta', 2, false),
+('b2000000-0000-4000-8000-000000000011', 'b1000000-0000-4000-8000-000000000003', 'On a magical island', 'Sa isa ka engkantado nga isla', 3, false),
+('b2000000-0000-4000-8000-000000000012', 'b1000000-0000-4000-8000-000000000003', 'In a sailing vessel', 'Sa isa ka sakayan', 4, false),
+('b2000000-0000-4000-8000-000000000013', 'b1000000-0000-4000-8000-000000000004', 'Her golden boat', 'Ang iya bulawan nga sakayan', 1, false),
+('b2000000-0000-4000-8000-000000000014', 'b1000000-0000-4000-8000-000000000004', 'Her golden hair', 'Ang iya bulawan nga buhok', 2, true),
+('b2000000-0000-4000-8000-000000000015', 'b1000000-0000-4000-8000-000000000004', 'Her magical necklace', 'Ang iya engkantado nga kulintas', 3, false),
+('b2000000-0000-4000-8000-000000000016', 'b1000000-0000-4000-8000-000000000004', 'Her heirloom vessel', 'Ang iya ginpanubli nga biday', 4, false),
+('b2000000-0000-4000-8000-000000000017', 'b1000000-0000-4000-8000-000000000005', 'It represented a weapon', 'Nagsimbolo ini sang isa ka armas', 1, false),
+('b2000000-0000-4000-8000-000000000018', 'b1000000-0000-4000-8000-000000000005', 'It marked an agreement promising Matan-ayon to Labaw Donggon', 'Nagtanda ini sang kasugtanan nga nagapasalig kay Matan-ayon para kay Labaw Donggon', 2, true),
+('b2000000-0000-4000-8000-000000000019', 'b1000000-0000-4000-8000-000000000005', 'It belonged to Paglambuhan', 'Iya ini ni Paglambuhan', 3, false),
+('b2000000-0000-4000-8000-000000000020', 'b1000000-0000-4000-8000-000000000005', 'It was used to enter the underworld', 'Gingamit ini para makasulod sa idalom sang duta', 4, false),
+('b2000000-0000-4000-8000-000000000021', 'b1000000-0000-4000-8000-000000000006', 'He owns a magical boat', 'May engkantado sia nga biday', 1, false),
+('b2000000-0000-4000-8000-000000000022', 'b1000000-0000-4000-8000-000000000006', 'He possesses extraordinary innate power as a dalagangan', 'May pinasahi kag kinaiya nga gahum sia bilang dalagangan', 2, true),
+('b2000000-0000-4000-8000-000000000023', 'b1000000-0000-4000-8000-000000000006', 'He controls the underworld', 'Sia ang nagagahum sa idalom sang duta', 3, false),
+('b2000000-0000-4000-8000-000000000024', 'b1000000-0000-4000-8000-000000000006', 'He can transform into a pawikan', 'Mahimo sia nga pawikan', 4, false),
+('b2000000-0000-4000-8000-000000000025', 'b1000000-0000-4000-8000-000000000007', 'A bamboo tree', 'Isa ka punu sang kawayan', 1, false),
+('b2000000-0000-4000-8000-000000000026', 'b1000000-0000-4000-8000-000000000007', 'A giant turtle', 'Isa ka daku nga pawikan', 2, false),
+('b2000000-0000-4000-8000-000000000027', 'b1000000-0000-4000-8000-000000000007', 'A crab', 'Isa ka alimango', 3, true),
+('b2000000-0000-4000-8000-000000000028', 'b1000000-0000-4000-8000-000000000007', 'A lion', 'Isa ka leon', 4, false),
+('b2000000-0000-4000-8000-000000000029', 'b1000000-0000-4000-8000-000000000008', 'He becomes a lion', 'Nahimo sia nga leon', 1, false),
+('b2000000-0000-4000-8000-000000000030', 'b1000000-0000-4000-8000-000000000008', 'He becomes a pawikan', 'Nahimo sia nga pawikan', 2, true),
+('b2000000-0000-4000-8000-000000000031', 'b1000000-0000-4000-8000-000000000008', 'He becomes a giant crab', 'Nahimo sia nga daku nga alimango', 3, false),
+('b2000000-0000-4000-8000-000000000032', 'b1000000-0000-4000-8000-000000000008', 'He becomes a tree', 'Nahimo sia nga kahoy', 4, false),
+('b2000000-0000-4000-8000-000000000033', 'b1000000-0000-4000-8000-000000000009', 'Inside a golden boat', 'Sa sulod sang bulawan nga sakayan', 1, false),
+('b2000000-0000-4000-8000-000000000034', 'b1000000-0000-4000-8000-000000000009', 'Inside a bamboo tree', 'Sa sulod sang punu sang kawayan', 2, false),
+('b2000000-0000-4000-8000-000000000035', 'b1000000-0000-4000-8000-000000000009', 'In an eggshell inside the heart of a lion', 'Sa sulod sang bagol sang itlog sa tagipusuon sang leon', 3, true),
+('b2000000-0000-4000-8000-000000000036', 'b1000000-0000-4000-8000-000000000009', 'Inside an enchanted pillow', 'Sa sulod sang engkantado nga unlan', 4, false),
+('b2000000-0000-4000-8000-000000000037', 'b1000000-0000-4000-8000-000000000010', 'Labaw Donggon''s mother', 'Ang iloy ni Labaw Donggon', 1, false),
+('b2000000-0000-4000-8000-000000000038', 'b1000000-0000-4000-8000-000000000010', 'Humadapnon''s courtship partner', 'Ang kaparis sa pagpangaluyo ni Humadapnon', 2, true),
+('b2000000-0000-4000-8000-000000000039', 'b1000000-0000-4000-8000-000000000010', 'Sinagnayan''s mother', 'Ang iloy ni Sinagnayan', 3, false),
+('b2000000-0000-4000-8000-000000000040', 'b1000000-0000-4000-8000-000000000010', 'Laon Sina''s sister', 'Ang utod ni Laon Sina', 4, false),
+('b2000000-0000-4000-8000-000000000041', 'b1000000-0000-4000-8000-000000000011', 'A mark of engagement represented by an heirloom boat', 'Isa ka tanda sang pagpangasawa nga ginasimbolo sang ginpanubli nga biday', 1, true),
+('b2000000-0000-4000-8000-000000000042', 'b1000000-0000-4000-8000-000000000011', 'A ritual performed by Ginduluman', 'Isa ka ritual nga ginhimo ni Ginduluman', 2, false),
+('b2000000-0000-4000-8000-000000000043', 'b1000000-0000-4000-8000-000000000011', 'A magical weapon', 'Isa ka engkantado nga armas', 3, false),
+('b2000000-0000-4000-8000-000000000044', 'b1000000-0000-4000-8000-000000000011', 'A golden chamber', 'Isa ka bulawan nga kuwarto', 4, false),
+('b2000000-0000-4000-8000-000000000045', 'b1000000-0000-4000-8000-000000000012', 'Humadapnon and Mali''s marriage is formally arranged', 'Pormal nga ginkasugtan ang kasal nanday Humadapnon kag Mali', 1, true),
+('b2000000-0000-4000-8000-000000000046', 'b1000000-0000-4000-8000-000000000012', 'Matan-ayon enters the underworld', 'Nakasulod si Matan-ayon sa idalom sang duta', 2, false),
+('b2000000-0000-4000-8000-000000000047', 'b1000000-0000-4000-8000-000000000012', 'Paiburong cuts the unusual bamboo', 'Gin-utod ni Paiburong ang indi ordinaryo nga kawayan', 3, false),
+('b2000000-0000-4000-8000-000000000048', 'b1000000-0000-4000-8000-000000000012', 'Sinagnayan fights Balanakon', 'Nakig-away si Sinagnayan kay Balanakon', 4, false),
+('b2000000-0000-4000-8000-000000000049', 'b1000000-0000-4000-8000-000000000013', 'She becomes a pawikan', 'Nahimo sia nga pawikan', 1, false),
+('b2000000-0000-4000-8000-000000000050', 'b1000000-0000-4000-8000-000000000013', 'She is carried into the underworld', 'Gindala sia sa idalom sang duta', 2, false),
+('b2000000-0000-4000-8000-000000000051', 'b1000000-0000-4000-8000-000000000013', 'She dies during the conflict and is later restored to life', 'Namatay sia sa tion sang inaway kag sa ulihi ginpabalik ang kabuhi', 3, true),
+('b2000000-0000-4000-8000-000000000052', 'b1000000-0000-4000-8000-000000000013', 'She becomes a ritual specialist', 'Nahimo sia nga babaylan', 4, false),
+('b2000000-0000-4000-8000-000000000053', 'b1000000-0000-4000-8000-000000000014', 'To protect Humadapnon from Sinagnayan', 'Para protektahan si Humadapnon gikan kay Sinagnayan', 1, false),
+('b2000000-0000-4000-8000-000000000054', 'b1000000-0000-4000-8000-000000000014', 'To entice Mali outside her enclosure so Humadapnon can see her', 'Para ganyaton si Mali nga magguwa sa iya kuwarto para makita sia ni Humadapnon', 2, true),
+('b2000000-0000-4000-8000-000000000055', 'b1000000-0000-4000-8000-000000000014', 'To open a passage into the underworld', 'Para mag-abli sang daan pakadto sa idalom sang duta', 3, false),
+('b2000000-0000-4000-8000-000000000056', 'b1000000-0000-4000-8000-000000000014', 'To restore Matan-ayon''s health', 'Para iuli ang pag-ayo sang lawas ni Matan-ayon', 4, false),
+('b2000000-0000-4000-8000-000000000057', 'b1000000-0000-4000-8000-000000000015', 'She is only a passive character in Humadapnon''s story', 'Isa lang sia ka pasibo nga karakter sa istorya ni Humadapnon', 1, false),
+('b2000000-0000-4000-8000-000000000058', 'b1000000-0000-4000-8000-000000000015', 'She has no connection to ritual knowledge', 'Wala sia sang kaangtanan sa kinaagman sa ritual', 2, false),
+('b2000000-0000-4000-8000-000000000059', 'b1000000-0000-4000-8000-000000000015', 'She uses deception and magic and is connected to the inheritance of ritual knowledge through her maternal family', 'Nagagamit sia sang pagpanglinlang kag salamangka kag may kaangtanan sa panublion sang kinaagman sa ritual paagi sa pamilya sang iya iloy', 3, true),
+('b2000000-0000-4000-8000-000000000060', 'b1000000-0000-4000-8000-000000000015', 'She is the owner of the heirloom boat', 'Sia ang tag-iya sang ginpanubli nga biday', 4, false),
+('b2000000-0000-4000-8000-000000000061', 'b1000000-0000-4000-8000-000000000016', 'Labaw Donggon', 'Labaw Donggon', 1, false),
+('b2000000-0000-4000-8000-000000000062', 'b1000000-0000-4000-8000-000000000016', 'Taghuy', 'Taghuy', 2, true),
+('b2000000-0000-4000-8000-000000000063', 'b1000000-0000-4000-8000-000000000016', 'Paiburong', 'Paiburong', 3, false),
+('b2000000-0000-4000-8000-000000000064', 'b1000000-0000-4000-8000-000000000016', 'Masangladon', 'Masangladon', 4, false),
+('b2000000-0000-4000-8000-000000000065', 'b1000000-0000-4000-8000-000000000017', 'Matan-ayon', 'Matan-ayon', 1, false),
+('b2000000-0000-4000-8000-000000000066', 'b1000000-0000-4000-8000-000000000017', 'Makabagting', 'Makabagting', 2, false),
+('b2000000-0000-4000-8000-000000000067', 'b1000000-0000-4000-8000-000000000017', 'Amburukay', 'Amburukay', 3, true),
+('b2000000-0000-4000-8000-000000000068', 'b1000000-0000-4000-8000-000000000017', 'Laon Sina', 'Laon Sina', 4, false),
+('b2000000-0000-4000-8000-000000000069', 'b1000000-0000-4000-8000-000000000018', 'Pinailog', 'Pinailog', 1, false),
+('b2000000-0000-4000-8000-000000000070', 'b1000000-0000-4000-8000-000000000018', 'Mali', 'Mali', 2, true),
+('b2000000-0000-4000-8000-000000000071', 'b1000000-0000-4000-8000-000000000018', 'Saranggaon', 'Saranggaon', 3, false),
+('b2000000-0000-4000-8000-000000000072', 'b1000000-0000-4000-8000-000000000018', 'Padilagong Bulan', 'Padilagong Bulan', 4, false),
+('b2000000-0000-4000-8000-000000000073', 'b1000000-0000-4000-8000-000000000019', 'Tikum Kadlum', 'Tikum Kadlum', 1, false),
+('b2000000-0000-4000-8000-000000000074', 'b1000000-0000-4000-8000-000000000019', 'Golden Lion', 'Golden Lion', 2, true),
+('b2000000-0000-4000-8000-000000000075', 'b1000000-0000-4000-8000-000000000019', 'Kalampay', 'Kalampay', 3, false),
+('b2000000-0000-4000-8000-000000000076', 'b1000000-0000-4000-8000-000000000019', 'Balanakon', 'Balanakon', 4, false),
+('b2000000-0000-4000-8000-000000000077', 'b1000000-0000-4000-8000-000000000020', 'Labaw Donggon', 'Labaw Donggon', 1, false),
+('b2000000-0000-4000-8000-000000000078', 'b1000000-0000-4000-8000-000000000020', 'Dumalapdap', 'Dumalapdap', 2, false),
+('b2000000-0000-4000-8000-000000000079', 'b1000000-0000-4000-8000-000000000020', 'Humadapnon', 'Humadapnon', 3, true),
+('b2000000-0000-4000-8000-000000000080', 'b1000000-0000-4000-8000-000000000020', 'Sinagnayan', 'Sinagnayan', 4, false);
+
+-- ===== POST =====
+INSERT INTO public.assessments (id, type, title, instructions, review_status)
+VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2', 'post', 'Post-Assessment', 'Measure understanding after completing the Suguidanon learning experience. Choose the best answer for each question. 1 point per question.', 'approved')
+ON CONFLICT (type) DO UPDATE SET
+  title = EXCLUDED.title,
+  instructions = EXCLUDED.instructions,
+  review_status = 'approved';
+
+DELETE FROM public.questions q
+USING public.assessments a
+WHERE q.assessment_id = a.id AND a.type = 'post';
+
+INSERT INTO public.questions (
+  id, assessment_id, prompt, prompt_hiligaynon, prompt_image_path, sort_order, review_status
+) VALUES
+('c1000000-0000-4000-8000-000000000001', (SELECT id FROM public.assessments WHERE type = 'post'), 'Why did Paiburong''s cutting of the unusual bamboo create a conflict?', 'Ngaa man ang pag-utod ni Paiburong sa indi ordinaryo nga kawayan nagtuga sang banggianay?', NULL, 1, 'approved'),
+('c1000000-0000-4000-8000-000000000002', (SELECT id FROM public.assessments WHERE type = 'post'), 'What was unusual about Amburukay''s treatment of Matan-ayon and Saranggaon?', 'Ano ang indi ordinaryo sa pagtratar ni Amburukay kanday Matan-ayon kag Saranggaon?', NULL, 2, 'approved'),
+('c1000000-0000-4000-8000-000000000003', (SELECT id FROM public.assessments WHERE type = 'post'), 'What does the story of Amburukay demonstrate about Labaw Donggon''s actions?', 'Ano ang ginapakita sang istorya ni Amburukay nahanungod sa mga ginhimo ni Labaw Donggon?', NULL, 3, 'approved'),
+('c1000000-0000-4000-8000-000000000004', (SELECT id FROM public.assessments WHERE type = 'post'), 'In Derikaryong Pada, why was recovering the heirloom sailboat important?', 'Sa Derikaryong Pada, ngaa man importante ang pagbawi sang ginpanubli nga biday?', NULL, 4, 'approved'),
+('c1000000-0000-4000-8000-000000000005', (SELECT id FROM public.assessments WHERE type = 'post'), 'What does the conflict involving Balanakon demonstrate?', 'Ano ang ginapakita sang banggianay nahanungod kay Balanakon?', NULL, 5, 'approved'),
+('c1000000-0000-4000-8000-000000000006', (SELECT id FROM public.assessments WHERE type = 'post'), 'Why was Matan-ayon carried toward the underworld in Kalampay?', 'Ngaa man gindala si Matan-ayon pakadto sa idalom sang duta sa Kalampay?', NULL, 6, 'approved'),
+('c1000000-0000-4000-8000-000000000007', (SELECT id FROM public.assessments WHERE type = 'post'), 'What does Labaw Donggon''s experience with Masangladon show?', 'Ano ang ginapakita sang naagihan ni Labaw Donggon kay Masangladon?', NULL, 7, 'approved'),
+('c1000000-0000-4000-8000-000000000008', (SELECT id FROM public.assessments WHERE type = 'post'), 'How did Matan-ayon respond when Pahagunong became involved in the conflict?', 'Paano nagdesisyon si Matan-ayon sang nag-entra si Pahagunong sa banggianay?', NULL, 8, 'approved'),
+('c1000000-0000-4000-8000-000000000009', (SELECT id FROM public.assessments WHERE type = 'post'), 'How was Sinagnayan ultimately defeated?', 'Paano napierde sa ulihi si Sinagnayan?', NULL, 9, 'approved'),
+('c1000000-0000-4000-8000-000000000010', (SELECT id FROM public.assessments WHERE type = 'post'), 'Which statement best describes Mali/Nagmalitong Yawa?', 'Diin nga pahayag ang labing maayo nga nagahulagway kay Mali/Nagmalitong Yawa?', NULL, 10, 'approved'),
+('c1000000-0000-4000-8000-000000000011', (SELECT id FROM public.assessments WHERE type = 'post'), 'What does the tuos represent in Pagbalukat ka Biday?', 'Ano ang ginarepresentar sang "tuos" sa Pagbalukat ka Biday?', NULL, 11, 'approved'),
+('c1000000-0000-4000-8000-000000000012', (SELECT id FROM public.assessments WHERE type = 'post'), 'What is the significance of the Hungaw story?', 'Ano ang kahulugan sang istorya sang Hungaw?', NULL, 12, 'approved'),
+('c1000000-0000-4000-8000-000000000013', (SELECT id FROM public.assessments WHERE type = 'post'), 'What important idea is presented through Mali''s death and restoration in Ginlawan?', 'Ano ang importante nga ideya nga ginaatubang paagi sa kamatayon kag pagbalik sang kabuhi ni Mali sa Ginlawan?', NULL, 13, 'approved'),
+('c1000000-0000-4000-8000-000000000014', (SELECT id FROM public.assessments WHERE type = 'post'), 'Why did Laon Sina recommend planting an alayaw tree?', 'Ngaa man naglaygay si Laon Sina sang pagtanum sang kahoy nga alayaw?', NULL, 14, 'approved'),
+('c1000000-0000-4000-8000-000000000015', (SELECT id FROM public.assessments WHERE type = 'post'), 'What does Nagbuhis reveal about Mali''s role and the transmission of knowledge?', 'Ano ang ginapahayag ni Nagbuhis nahanungod kay Mali kag sa pagpasa sang kinaagman?', NULL, 15, 'approved'),
+('c1000000-0000-4000-8000-000000000016', (SELECT id FROM public.assessments WHERE type = 'post'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/taghuy.png?v=2', 16, 'approved'),
+('c1000000-0000-4000-8000-000000000017', (SELECT id FROM public.assessments WHERE type = 'post'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/amburukay.png?v=2', 17, 'approved'),
+('c1000000-0000-4000-8000-000000000018', (SELECT id FROM public.assessments WHERE type = 'post'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/mali.png?v=2', 18, 'approved'),
+('c1000000-0000-4000-8000-000000000019', (SELECT id FROM public.assessments WHERE type = 'post'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/golden-lion.png?v=2', 19, 'approved'),
+('c1000000-0000-4000-8000-000000000020', (SELECT id FROM public.assessments WHERE type = 'post'), 'Who is this character?', 'Sin-o ini nga karakter?', '/assessment/characters/humadapnon.png', 20, 'approved');
+
+INSERT INTO public.question_options (
+  id, question_id, label, label_hiligaynon, sort_order, is_correct
+) VALUES
+('c2000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'The bamboo belonged to his brother', 'Ang kawayan iya sang iya utod', 1, false),
+('c2000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000001', 'The bamboo was a sacred object owned by Makabagting and Amburukay', 'Ang kawayan isa ka sagrado nga gamit nanday Makabagting kag Amburukay', 2, true),
+('c2000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000001', 'The bamboo contained a hidden treasure', 'May tago nga manggad ang kawayan', 3, false),
+('c2000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000001', 'The bamboo was needed to build a boat', 'Ginakinahanglan ang kawayan para maghimo sang biday', 4, false),
+('c2000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000002', 'She imprisoned them in the underworld', 'Ginpriso niya sila sa idalom sang duta', 1, false),
+('c2000000-0000-4000-8000-000000000006', 'c1000000-0000-4000-8000-000000000002', 'She raised them as her own daughters in a golden chamber as binukot', 'Ginpadaku niya sila pareho sang iya kaugalingon nga mga babaye nga anak sa isa ka bulawan nga kuwarto bilang binukot', 2, true),
+('c2000000-0000-4000-8000-000000000007', 'c1000000-0000-4000-8000-000000000002', 'She sent them to Labaw Donggon', 'Ginpadala niya sila kay Labaw Donggon', 3, false),
+('c2000000-0000-4000-8000-000000000008', 'c1000000-0000-4000-8000-000000000002', 'She trained them to become warriors', 'Gin-giyahan niya sila para maging mga bagani', 4, false),
+('c2000000-0000-4000-8000-000000000009', 'c1000000-0000-4000-8000-000000000003', 'Taking what one wants can create obligations and consequences', 'Ang pagkuha sang luyag sang isa ka tawo makatuga sang obligasyon kag kahinatnan', 1, true),
+('c2000000-0000-4000-8000-000000000010', 'c1000000-0000-4000-8000-000000000003', 'Physical strength always solves conflicts', 'Ang pisikal nga kusog pirme nga nagasolbar sang banggianay', 2, false),
+('c2000000-0000-4000-8000-000000000011', 'c1000000-0000-4000-8000-000000000003', 'Marriage is unrelated to family obligations', 'Ang kasal wala sang labot sa obligasyon sa pamilya', 3, false),
+('c2000000-0000-4000-8000-000000000012', 'c1000000-0000-4000-8000-000000000003', 'Magical objects have no importance', 'Ang mga engkantado nga gamit wala sang importansya', 4, false),
+('c2000000-0000-4000-8000-000000000013', 'c1000000-0000-4000-8000-000000000004', 'It was needed to enter the underworld', 'Kinahanglan ini para makasulod sa idalom sang duta', 1, false),
+('c2000000-0000-4000-8000-000000000014', 'c1000000-0000-4000-8000-000000000004', 'It was the condition through which a suitor could prove his right to marry Matan-ayon', 'Ini ang kondisyon diin ang isa ka nagapangasawa makapamatuod sang iya katungod nga makasal kay Matan-ayon', 2, true),
+('c2000000-0000-4000-8000-000000000015', 'c1000000-0000-4000-8000-000000000004', 'It belonged to Sinagnayan', 'Iya ini ni Sinagnayan', 3, false),
+('c2000000-0000-4000-8000-000000000016', 'c1000000-0000-4000-8000-000000000004', 'It was used during a ritual ceremony', 'Gingamit ini sa tion sang selebrasyon sang ritual', 4, false),
+('c2000000-0000-4000-8000-000000000017', 'c1000000-0000-4000-8000-000000000005', 'Every conflict can be solved through greater physical strength', 'Ang tagsa ka banggianay masolbar paagi sa mas daku nga pisikal nga kusog', 1, false),
+('c2000000-0000-4000-8000-000000000018', 'c1000000-0000-4000-8000-000000000005', 'Extraordinary power makes negotiation unnecessary', 'Ang pinasahi nga gahum nagahimo sa negosasyon nga indi na kinahanglan', 2, false),
+('c2000000-0000-4000-8000-000000000019', 'c1000000-0000-4000-8000-000000000005', 'Some conflicts require an authoritative intermediary rather than force alone', 'Ang pila ka banggianay nagakinahanglan sang may awtoridad nga tagpatunga sa baylo nga kusog lang', 3, true),
+('c2000000-0000-4000-8000-000000000020', 'c1000000-0000-4000-8000-000000000005', 'Rivalries are always resolved through marriage', 'Ang mga pag-agaway pirme nga nagatapos sa kasal', 4, false),
+('c2000000-0000-4000-8000-000000000021', 'c1000000-0000-4000-8000-000000000006', 'She intentionally travelled there to meet Masangladon', 'Hungod sia nga naglakbay didto para makigkita kay Masangladon', 1, false),
+('c2000000-0000-4000-8000-000000000022', 'c1000000-0000-4000-8000-000000000006', 'She unknowingly entered the transformed crab-island while gathering fruit', 'Wala sia nakahibalo nga nakasulod sia sa nagbaylo nga alimango-isla samtang nagatipon sang bunga sang kahoy', 2, true),
+('c2000000-0000-4000-8000-000000000023', 'c1000000-0000-4000-8000-000000000006', 'Labaw Donggon sent her there', 'Ginpadala sia didto ni Labaw Donggon', 3, false),
+('c2000000-0000-4000-8000-000000000024', 'c1000000-0000-4000-8000-000000000006', 'She was searching for Sinagnayan', 'Nagapangita sia kay Sinagnayan', 4, false),
+('c2000000-0000-4000-8000-000000000025', 'c1000000-0000-4000-8000-000000000007', 'Even a powerful hero may need to respect other jurisdictions and powers', 'Bisan ang gamhanan nga bagani kinahanglan magrespeto sa iban nga sakop kag gahum', 1, true),
+('c2000000-0000-4000-8000-000000000026', 'c1000000-0000-4000-8000-000000000007', 'Heroes always win through combat', 'Ang mga bagani pirme nagadaog sa away', 2, false),
+('c2000000-0000-4000-8000-000000000027', 'c1000000-0000-4000-8000-000000000007', 'The underworld has no rules', 'Ang idalom sang duta wala sang mga kaangtanan nga kasugtanan', 3, false),
+('c2000000-0000-4000-8000-000000000028', 'c1000000-0000-4000-8000-000000000007', 'Matan-ayon can resolve every conflict herself', 'Masolbar ni Matan-ayon ang tagsa ka banggianay sa iya kaugalingon', 4, false),
+('c2000000-0000-4000-8000-000000000029', 'c1000000-0000-4000-8000-000000000008', 'She remained passive and waited for Labaw Donggon', 'Nagpabilin sia nga pasibo kag naghulat kay Labaw Donggon', 1, false),
+('c2000000-0000-4000-8000-000000000030', 'c1000000-0000-4000-8000-000000000008', 'She transformed herself into a man and entered the conflict', 'Ginbaylo niya ang iya kaugalingon nga maging lalaki kag nag-entra sa banggianay', 2, true),
+('c2000000-0000-4000-8000-000000000031', 'c1000000-0000-4000-8000-000000000008', 'She escaped into the underworld', 'Nagpalagyo sia pakadto sa idalom sang duta', 3, false),
+('c2000000-0000-4000-8000-000000000032', 'c1000000-0000-4000-8000-000000000008', 'She asked Sinagnayan for help', 'Nangayo sia sang bulig kay Sinagnayan', 4, false),
+('c2000000-0000-4000-8000-000000000033', 'c1000000-0000-4000-8000-000000000009', 'Labaw Donggon defeated him through strength alone', 'Gin-pierde sia ni Labaw Donggon paagi sa kusog lang', 1, false),
+('c2000000-0000-4000-8000-000000000034', 'c1000000-0000-4000-8000-000000000009', 'Matan-ayon defeated him with magic', 'Gin-pierde sia ni Matan-ayon paagi sa salamangka', 2, false),
+('c2000000-0000-4000-8000-000000000035', 'c1000000-0000-4000-8000-000000000009', 'Knowledge about his hidden life-force, disguise, cooperation, and strategy made his defeat possible', 'Ang kinaagman nahanungod sa iya tago nga kabuhi, pagpakunokuno, pagbuligay, kag taktika ang nakapahimo sang iya kapierdihan', 3, true),
+('c2000000-0000-4000-8000-000000000036', 'c1000000-0000-4000-8000-000000000009', 'Balanakon defeated him', 'Gin-pierde sia ni Balanakon', 4, false),
+('c2000000-0000-4000-8000-000000000037', 'c1000000-0000-4000-8000-000000000010', 'She is mainly a passive character waiting for Humadapnon', 'Sia isa sa mga una nga pasibo nga karakter nga nagahulat kay Humadapnon', 1, false),
+('c2000000-0000-4000-8000-000000000038', 'c1000000-0000-4000-8000-000000000010', 'She actively uses disguise, ritual, magic, strategy, and rescue throughout the story', 'Aktibo sia nga nagagamit sang pagpakunokuno, ritual, salamangka, taktika, kag pagluwas sa bilog nga istorya', 2, true),
+('c2000000-0000-4000-8000-000000000039', 'c1000000-0000-4000-8000-000000000010', 'She appears only during the wedding', 'Nagaguwa lang sia sa tion sang kasal', 3, false),
+('c2000000-0000-4000-8000-000000000040', 'c1000000-0000-4000-8000-000000000010', 'She is primarily an antagonist to Humadapnon', 'Sia ang una nga kaaway ni Humadapnon', 4, false),
+('c2000000-0000-4000-8000-000000000041', 'c1000000-0000-4000-8000-000000000011', 'A punishment for breaking a promise', 'Isa ka silot sa paglapas sang promisa', 1, false),
+('c2000000-0000-4000-8000-000000000042', 'c1000000-0000-4000-8000-000000000011', 'A mark of engagement represented by an heirloom boat', 'Tanda sang pagpangasawa nga ginasimbolo sang ginpanubli nga biday', 2, true),
+('c2000000-0000-4000-8000-000000000043', 'c1000000-0000-4000-8000-000000000011', 'A weapon used by Paglambuhan', 'Armas nga gin-gamit ni Paglambuhan', 3, false),
+('c2000000-0000-4000-8000-000000000044', 'c1000000-0000-4000-8000-000000000011', 'A ceremony for entering the underworld', 'Isa ka selebrasyon sa pagsulod sa idalom sang duta', 4, false),
+('c2000000-0000-4000-8000-000000000045', 'c1000000-0000-4000-8000-000000000012', 'It focuses on a formal marriage involving extended families, hospitality, and social relationships', 'Nagatutok ini sa pormal nga kasal nga nagasakup sang bilog nga pamilya, pag-asikaso sang bisita, kag relasyon sa katilingban', 1, true),
+('c2000000-0000-4000-8000-000000000046', 'c1000000-0000-4000-8000-000000000012', 'It explains how Tikum Kadlum was born', 'Nagasaysay ini kun paano ginbun-ag si Tikum Kadlum', 2, false),
+('c2000000-0000-4000-8000-000000000047', 'c1000000-0000-4000-8000-000000000012', 'It describes Matan-ayon''s journey into the underworld', 'Nagahulagway ini sang paglakbay ni Matan-ayon sa idalom sang duta', 3, false),
+('c2000000-0000-4000-8000-000000000048', 'c1000000-0000-4000-8000-000000000012', 'It focuses on Balanakon''s powers', 'Nagatutok ini sa mga gahum ni Balanakon', 4, false),
+('c2000000-0000-4000-8000-000000000049', 'c1000000-0000-4000-8000-000000000013', 'Supernatural powers always guarantee a happy ending', 'Ang engkantado nga gahum pirme nagapasalig sang malipayon nga katapusan', 1, false),
+('c2000000-0000-4000-8000-000000000050', 'c1000000-0000-4000-8000-000000000013', 'Honour, loyalty, justice, and marital obligations can have consequences even after supernatural rescue', 'Ang dungog, katutom, hustisya, kag obligasyon sa pag-asawahay may mga kahinatnan bisan sa ulihi sang engkantado nga pagluwas', 2, true),
+('c2000000-0000-4000-8000-000000000051', 'c1000000-0000-4000-8000-000000000013', 'Marriage eliminates all conflict', 'Ang kasal nagadula sang tanan nga banggianay', 3, false),
+('c2000000-0000-4000-8000-000000000052', 'c1000000-0000-4000-8000-000000000013', 'Humadapnon''s actions have no consequences', 'Ang mga ginhimo ni Humadapnon wala sang kahinatnan', 4, false),
+('c2000000-0000-4000-8000-000000000053', 'c1000000-0000-4000-8000-000000000014', 'To protect Mali''s family', 'Para protektahan ang pamilya ni Mali', 1, false),
+('c2000000-0000-4000-8000-000000000054', 'c1000000-0000-4000-8000-000000000014', 'To provide food for Humadapnon', 'Para maghatag sang pagkaon kay Humadapnon', 2, false),
+('c2000000-0000-4000-8000-000000000055', 'c1000000-0000-4000-8000-000000000014', 'To entice Mali out of her enclosure so Humadapnon could see her', 'Para ganyaton si Mali nga magguwa sa iya kuwarto para makita sia ni Humadapnon', 3, true),
+('c2000000-0000-4000-8000-000000000056', 'c1000000-0000-4000-8000-000000000014', 'To open a passage to the underworld', 'Para mag-abli sang daan pakadto sa idalom sang duta', 4, false),
+('c2000000-0000-4000-8000-000000000057', 'c1000000-0000-4000-8000-000000000015', 'Mali is excluded completely from ritual knowledge', 'Si Mali lubos nga ginpahigad gikan sa kinaagman sa ritual', 1, false),
+('c2000000-0000-4000-8000-000000000058', 'c1000000-0000-4000-8000-000000000015', 'Mali is connected to the inheritance of ritual knowledge and authority through her maternal family', 'Si Mali may kaangtanan sa panublion sang kinaagman sa ritual kag awtoridad paagi sa pamilya sang iya iloy', 2, true),
+('c2000000-0000-4000-8000-000000000059', 'c1000000-0000-4000-8000-000000000015', 'Only Humadapnon can possess supernatural knowledge', 'Si Humadapnon lang ang makapanag-iya sang engkantado nga kinaagman', 3, false),
+('c2000000-0000-4000-8000-000000000060', 'c1000000-0000-4000-8000-000000000015', 'Ritual knowledge is unrelated to family', 'Ang kinaagman sa ritual wala sang labot sa pamilya', 4, false),
+('c2000000-0000-4000-8000-000000000061', 'c1000000-0000-4000-8000-000000000016', 'Labaw Donggon', 'Labaw Donggon', 1, false),
+('c2000000-0000-4000-8000-000000000062', 'c1000000-0000-4000-8000-000000000016', 'Taghuy', 'Taghuy', 2, true),
+('c2000000-0000-4000-8000-000000000063', 'c1000000-0000-4000-8000-000000000016', 'Paiburong', 'Paiburong', 3, false),
+('c2000000-0000-4000-8000-000000000064', 'c1000000-0000-4000-8000-000000000016', 'Masangladon', 'Masangladon', 4, false),
+('c2000000-0000-4000-8000-000000000065', 'c1000000-0000-4000-8000-000000000017', 'Matan-ayon', 'Matan-ayon', 1, false),
+('c2000000-0000-4000-8000-000000000066', 'c1000000-0000-4000-8000-000000000017', 'Makabagting', 'Makabagting', 2, false),
+('c2000000-0000-4000-8000-000000000067', 'c1000000-0000-4000-8000-000000000017', 'Amburukay', 'Amburukay', 3, true),
+('c2000000-0000-4000-8000-000000000068', 'c1000000-0000-4000-8000-000000000017', 'Laon Sina', 'Laon Sina', 4, false),
+('c2000000-0000-4000-8000-000000000069', 'c1000000-0000-4000-8000-000000000018', 'Pinailog', 'Pinailog', 1, false),
+('c2000000-0000-4000-8000-000000000070', 'c1000000-0000-4000-8000-000000000018', 'Mali', 'Mali', 2, true),
+('c2000000-0000-4000-8000-000000000071', 'c1000000-0000-4000-8000-000000000018', 'Saranggaon', 'Saranggaon', 3, false),
+('c2000000-0000-4000-8000-000000000072', 'c1000000-0000-4000-8000-000000000018', 'Padilagong Bulan', 'Padilagong Bulan', 4, false),
+('c2000000-0000-4000-8000-000000000073', 'c1000000-0000-4000-8000-000000000019', 'Tikum Kadlum', 'Tikum Kadlum', 1, false),
+('c2000000-0000-4000-8000-000000000074', 'c1000000-0000-4000-8000-000000000019', 'Golden Lion', 'Golden Lion', 2, true),
+('c2000000-0000-4000-8000-000000000075', 'c1000000-0000-4000-8000-000000000019', 'Kalampay', 'Kalampay', 3, false),
+('c2000000-0000-4000-8000-000000000076', 'c1000000-0000-4000-8000-000000000019', 'Balanakon', 'Balanakon', 4, false),
+('c2000000-0000-4000-8000-000000000077', 'c1000000-0000-4000-8000-000000000020', 'Labaw Donggon', 'Labaw Donggon', 1, false),
+('c2000000-0000-4000-8000-000000000078', 'c1000000-0000-4000-8000-000000000020', 'Dumalapdap', 'Dumalapdap', 2, false),
+('c2000000-0000-4000-8000-000000000079', 'c1000000-0000-4000-8000-000000000020', 'Humadapnon', 'Humadapnon', 3, true),
+('c2000000-0000-4000-8000-000000000080', 'c1000000-0000-4000-8000-000000000020', 'Sinagnayan', 'Sinagnayan', 4, false);
+
+SELECT a.type, count(q.id)::int AS question_count, count(q.prompt_image_path)::int AS with_images
+FROM public.assessments a
+LEFT JOIN public.questions q ON q.assessment_id = a.id
+WHERE a.type IN ('pre', 'post')
+GROUP BY a.type ORDER BY a.type;

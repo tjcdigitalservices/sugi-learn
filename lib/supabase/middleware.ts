@@ -14,8 +14,7 @@ import {
 import { resolvePostLoginPath, defaultPostLoginPath } from "@/lib/auth/post-login";
 import { learnerNeedsOnboarding } from "@/lib/learner/onboarding";
 import { hasSupabaseConfig } from "@/lib/supabase/service";
-import type { Database } from "@/types/database";
-import type { UserRole } from "@/types/database";
+import type { Database, LearnerAccountStatus, UserRole } from "@/types/database";
 
 function getPublicSupabaseConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -101,6 +100,14 @@ export async function updateSession(request: NextRequest) {
         profile?.role === "learner" &&
         !isAnonymous
       ) {
+        if (profile.accountStatus !== "approved") {
+          await supabase.auth.signOut({ scope: "local" });
+          return redirectWithCookies(
+            supabaseResponse,
+            loginNoticeUrl(request, profile.accountStatus),
+          );
+        }
+
         return redirectWithCookies(
           supabaseResponse,
           new URL("/learn", request.url),
@@ -142,6 +149,19 @@ export async function updateSession(request: NextRequest) {
   if (isLearnerRoute(pathname)) {
     const profile = await fetchUserProfile(supabase, user.id);
     const onOnboarding = pathname.startsWith("/learn/onboarding");
+    const isAnonymous = Boolean(user.is_anonymous);
+
+    if (
+      !isAnonymous &&
+      profile?.role === "learner" &&
+      profile.accountStatus !== "approved"
+    ) {
+      await supabase.auth.signOut({ scope: "local" });
+      return redirectWithCookies(
+        supabaseResponse,
+        loginNoticeUrl(request, profile.accountStatus),
+      );
+    }
 
     if (!profile) {
       await supabase.from("profiles").upsert(
@@ -170,10 +190,14 @@ export async function updateSession(request: NextRequest) {
 async function fetchUserProfile(
   supabase: ReturnType<typeof createServerClient<Database>>,
   userId: string,
-): Promise<{ role: UserRole; displayName: string | null } | null> {
+): Promise<{
+  role: UserRole;
+  displayName: string | null;
+  accountStatus: LearnerAccountStatus;
+} | null> {
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, display_name")
+    .select("role, display_name, account_status")
     .eq("id", userId)
     .maybeSingle();
 
@@ -184,7 +208,17 @@ async function fetchUserProfile(
   return {
     role: profile.role,
     displayName: profile.display_name,
+    accountStatus: profile.account_status,
   };
+}
+
+function loginNoticeUrl(request: NextRequest, status: LearnerAccountStatus): URL {
+  const loginUrl = new URL(AUTH_LOGIN_ROUTE, request.url);
+  loginUrl.searchParams.set(
+    "notice",
+    status === "rejected" ? "rejected" : "pending",
+  );
+  return loginUrl;
 }
 
 function redirectWithCookies(
@@ -192,6 +226,14 @@ function redirectWithCookies(
   url: URL,
 ): NextResponse {
   const redirectResponse = NextResponse.redirect(url);
+  const setCookies = response.headers.getSetCookie();
+
+  if (setCookies.length > 0) {
+    for (const cookie of setCookies) {
+      redirectResponse.headers.append("set-cookie", cookie);
+    }
+    return redirectResponse;
+  }
 
   for (const cookie of response.cookies.getAll()) {
     redirectResponse.cookies.set(cookie.name, cookie.value);

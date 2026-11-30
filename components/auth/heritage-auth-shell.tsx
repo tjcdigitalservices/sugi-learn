@@ -15,6 +15,8 @@ interface HeritageAuthShellProps {
    * interactionLeft — form at ~26–28% vw so story art reads on the right (onboarding + admin login).
    */
   layout?: "centered" | "interactionLeft";
+  /** Login screens: lock to the viewport so the form fits without page scroll. */
+  fitViewport?: boolean;
 }
 
 /**
@@ -26,13 +28,15 @@ export function HeritageAuthShell({
   children,
   className,
   layout = "centered",
+  fitViewport = false,
 }: HeritageAuthShellProps) {
   const isInteractionLeft = layout === "interactionLeft";
 
   return (
     <div
       className={cn(
-        "relative flex min-h-dvh flex-col font-body text-sl-ink",
+        "relative flex flex-col font-body text-sl-ink",
+        fitViewport ? "auth-fit h-dvh max-h-dvh overflow-hidden" : "min-h-dvh",
         className,
       )}
     >
@@ -57,32 +61,42 @@ export function HeritageAuthShell({
         />
       ) : null}
 
-      <div className="relative z-10 flex min-h-dvh flex-1 flex-col px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-8 lg:pb-20">
+      <div
+        className={cn(
+          "relative z-10 flex min-h-0 flex-1 flex-col",
+          fitViewport
+            ? "h-full px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:pb-16"
+            : "min-h-dvh px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-8 lg:pb-20",
+        )}
+      >
         <div
           className={cn(
-            "flex w-full max-w-md flex-1 flex-col justify-center gap-6 sm:gap-8",
+            "flex w-full max-w-md flex-1 flex-col justify-center",
+            fitViewport ? "gap-3 sm:gap-4" : "gap-6 sm:gap-8",
             isInteractionLeft
               ? // Mobile: centered. Tablet/desktop: form center ~26–28% vw (half of max-w-md = 14rem).
                 "mx-auto md:mx-0 md:ml-[max(1.25rem,calc(26vw-14rem))] lg:ml-[max(1.5rem,calc(28vw-14rem))]"
               : "mx-auto",
           )}
         >
-          <div className="auth-entrance__brand flex justify-center">
+          <div className="auth-entrance__brand flex shrink-0 justify-center">
             <SuguidanonMark
               light
               stacked
               showTagline
-              size="xl"
-              className="drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
+              size={fitViewport ? "md" : "xl"}
+              className="gap-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] sm:gap-2"
             />
           </div>
           {children}
         </div>
       </div>
 
-      <div className="pointer-events-none relative z-10 lg:hidden">
-        <HeritageWave className="h-14 opacity-70" tone="navy" />
-      </div>
+      {fitViewport ? null : (
+        <div className="pointer-events-none relative z-10 lg:hidden">
+          <HeritageWave className="h-14 opacity-70" tone="navy" />
+        </div>
+      )}
 
       <footer className="absolute inset-x-0 bottom-0 z-20 hidden border-t border-white/10 bg-sl-navy-deep px-6 py-3 text-xs text-white/70 lg:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6">
@@ -129,14 +143,19 @@ export function HeritageAuthCard({
   children,
   className,
   showWave = false,
+  compact = false,
 }: {
   children: React.ReactNode;
   className?: string;
   showWave?: boolean;
+  /** Tighter stack so login fits a phone viewport. */
+  compact?: boolean;
 }) {
   return (
     <div className={cn("relative w-full", className)}>
-      <div className="relative space-y-6">{children}</div>
+      <div className={cn("relative", compact ? "space-y-3" : "space-y-6")}>
+        {children}
+      </div>
       {showWave ? (
         <HeritageWave className="mt-8 h-12 lg:hidden" tone="gold" />
       ) : null}

@@ -93,7 +93,8 @@ export class SupabaseAdminDashboardRepository implements AdminDashboardRepositor
       supabase
         .from("profiles")
         .select("*", { count: "exact", head: true })
-        .eq("role", "learner"),
+        .eq("role", "learner")
+        .eq("account_status", "approved"),
     ]);
 
     if (mediaResult.error) {

@@ -10,12 +10,13 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { hasSupabaseConfig } from "@/lib/supabase/service";
 import type { AppProfile, AuthSessionUser, CurrentAuth } from "@/types/auth";
 import { isAdminRole } from "@/types/auth";
-import type { UserRole } from "@/types/database";
+import type { LearnerAccountStatus, UserRole } from "@/types/database";
 
 function mapProfile(row: {
   id: string;
   role: UserRole;
   display_name: string | null;
+  account_status: LearnerAccountStatus;
   created_at: string;
   updated_at: string;
 }): AppProfile {
@@ -23,6 +24,7 @@ function mapProfile(row: {
     id: row.id,
     role: row.role,
     displayName: row.display_name,
+    accountStatus: row.account_status,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -60,7 +62,7 @@ export async function getCurrentProfile(): Promise<AppProfile | null> {
   const supabase = await getSupabaseServerClient();
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, role, display_name, created_at, updated_at")
+    .select("id, role, display_name, account_status, created_at, updated_at")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -75,7 +77,7 @@ export async function getCurrentProfile(): Promise<AppProfile | null> {
   const { data: createdProfile, error: createError } = await supabase
     .from("profiles")
     .insert({ id: user.id, role: "learner" })
-    .select("id, role, display_name, created_at, updated_at")
+    .select("id, role, display_name, account_status, created_at, updated_at")
     .single();
 
   if (createdProfile) {
@@ -86,7 +88,7 @@ export async function getCurrentProfile(): Promise<AppProfile | null> {
   if (createError) {
     const { data: racedProfile } = await supabase
       .from("profiles")
-      .select("id, role, display_name, created_at, updated_at")
+      .select("id, role, display_name, account_status, created_at, updated_at")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -130,6 +132,7 @@ export async function requireUser(nextPath = "/"): Promise<CurrentAuth> {
         id: "local-dev-learner",
         role: "learner",
         displayName: "Local Dev Learner",
+        accountStatus: "approved",
         createdAt: new Date(0).toISOString(),
         updatedAt: new Date(0).toISOString(),
       },
@@ -161,6 +164,7 @@ export async function requireAdmin(): Promise<CurrentAuth> {
         id: "local-dev-admin",
         role: "admin",
         displayName: "Local Dev Admin",
+        accountStatus: "approved",
         createdAt: new Date(0).toISOString(),
         updatedAt: new Date(0).toISOString(),
       },

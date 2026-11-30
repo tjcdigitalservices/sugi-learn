@@ -1,4 +1,3 @@
-import { CreateChapterPanel } from "@/components/admin/chapter-management/create-chapter-panel";
 import { ChapterListTable } from "@/components/admin/chapter-management/chapter-list-table";
 import { PageHeader } from "@/components/shared/page-header";
 import { listChaptersForAdmin } from "@/lib/domain/chapter-management";
@@ -17,13 +16,10 @@ export default async function AdminChaptersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-        <PageHeader
-          title="Chapters"
-          description="Manage chapter structure and content."
-        />
-        <CreateChapterPanel />
-      </div>
+      <PageHeader
+        title="Chapters"
+        description="Manage chapter structure and content."
+      />
 
       {errorMessage ? (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">

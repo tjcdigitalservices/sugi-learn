@@ -25,6 +25,7 @@ PostgreSQL schema for Suguidanon, managed via Supabase migrations in `supabase/m
 |------|--------|
 | `review_status` | `draft`, `for_review`, `approved`, `needs_revision` |
 | `user_role` | `learner`, `admin` |
+| `learner_account_status` | `pending`, `approved`, `rejected` |
 | `section_kind` | `introduction`, `story`, `characters`, `cultural_context`, `illustration`, `audio`, `animation`, `learning_points`, `activity`, `completion` |
 | `media_kind` | `illustration`, `audio`, `animation` |
 | `assessment_type` | `pre`, `post` |
@@ -41,6 +42,7 @@ Application profile linked to `auth.users`. No credentials stored in PostgreSQL.
 | `id` | PK, FK → `auth.users.id` |
 | `role` | `learner` or `admin` |
 | `display_name` | Optional display name |
+| `account_status` | `pending`, `approved`, or `rejected`. New registrations are pending until an admin approves sign-in. |
 
 Auto-created on auth signup via `handle_new_user()` trigger.
 

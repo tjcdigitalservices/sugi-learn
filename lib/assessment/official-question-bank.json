@@ -279,7 +279,7 @@
         "id": "b1000000-0000-4000-8000-000000000016",
         "prompt": "Who is this character?",
         "promptHiligaynon": "Sin-o ini nga karakter?",
-        "promptImagePath": "/assessment/characters/taghuy.png",
+        "promptImagePath": "/assessment/characters/taghuy.png?v=2",
         "correctIndex": 1,
         "options": [
           "Labaw Donggon",
@@ -298,7 +298,7 @@
         "id": "b1000000-0000-4000-8000-000000000017",
         "prompt": "Who is this character?",
         "promptHiligaynon": "Sin-o ini nga karakter?",
-        "promptImagePath": "/assessment/characters/amburukay.png",
+        "promptImagePath": "/assessment/characters/amburukay.png?v=2",
         "correctIndex": 2,
         "options": [
           "Matan-ayon",
@@ -317,7 +317,7 @@
         "id": "b1000000-0000-4000-8000-000000000018",
         "prompt": "Who is this character?",
         "promptHiligaynon": "Sin-o ini nga karakter?",
-        "promptImagePath": "/assessment/characters/mali.png",
+        "promptImagePath": "/assessment/characters/mali.png?v=2",
         "correctIndex": 1,
         "options": [
           "Pinailog",
@@ -652,7 +652,7 @@
         "id": "c1000000-0000-4000-8000-000000000016",
         "prompt": "Who is this character?",
         "promptHiligaynon": "Sin-o ini nga karakter?",
-        "promptImagePath": "/assessment/characters/taghuy.png",
+        "promptImagePath": "/assessment/characters/taghuy.png?v=2",
         "correctIndex": 1,
         "options": [
           "Labaw Donggon",
@@ -671,7 +671,7 @@
         "id": "c1000000-0000-4000-8000-000000000017",
         "prompt": "Who is this character?",
         "promptHiligaynon": "Sin-o ini nga karakter?",
-        "promptImagePath": "/assessment/characters/amburukay.png",
+        "promptImagePath": "/assessment/characters/amburukay.png?v=2",
         "correctIndex": 2,
         "options": [
           "Matan-ayon",
@@ -690,7 +690,7 @@
         "id": "c1000000-0000-4000-8000-000000000018",
         "prompt": "Who is this character?",
         "promptHiligaynon": "Sin-o ini nga karakter?",
-        "promptImagePath": "/assessment/characters/mali.png",
+        "promptImagePath": "/assessment/characters/mali.png?v=2",
         "correctIndex": 1,
         "options": [
           "Pinailog",

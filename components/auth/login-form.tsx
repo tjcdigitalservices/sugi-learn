@@ -7,6 +7,7 @@ import { ArrowRight, Eye, EyeOff, User } from "lucide-react";
 
 import { HeritageAuthCard } from "@/components/auth/heritage-auth-shell";
 import { BusyButton } from "@/components/shared/busy-button";
+import { learnerLoginBlockMessage } from "@/lib/auth/account-approval";
 import {
   ADMIN_HOME_ROUTE,
   AUTH_LOGIN_ROUTE,
@@ -54,6 +55,12 @@ export function LoginForm({
 
   const searchParams = useSearchParams();
   const requestedNext = safeNextPath(searchParams.get("next"));
+  const notice = searchParams.get("notice");
+  const noticeMessage = isAdmin
+    ? null
+    : notice === "rejected" || notice === "pending"
+      ? learnerLoginBlockMessage(notice)
+      : null;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -89,7 +96,7 @@ export function LoginForm({
         setError(
           isAdmin
             ? "Invalid email or password."
-            : "Invalid email or password. If you registered as a guest, use Create account again, or continue as a guest and save your progress.",
+            : "Invalid email or password. New accounts can sign in only after an administrator approves them.",
         );
         setIsLoading(false);
         return;
@@ -97,7 +104,7 @@ export function LoginForm({
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("role, display_name")
+        .select("role, display_name, account_status")
         .eq("id", data.user.id)
         .maybeSingle();
 
@@ -134,6 +141,31 @@ export function LoginForm({
         return;
       }
 
+      if (!isAdmin && role !== "admin") {
+        if (profileError || !profile) {
+          try {
+            await supabase.auth.signOut({ scope: "local" });
+          } catch {
+            // continue
+          }
+          setError("Unable to verify this account. Please try again.");
+          setIsLoading(false);
+          return;
+        }
+
+        const blocked = learnerLoginBlockMessage(profile.account_status);
+        if (blocked) {
+          try {
+            await supabase.auth.signOut({ scope: "local" });
+          } catch {
+            // continue
+          }
+          setError(blocked);
+          setIsLoading(false);
+          return;
+        }
+      }
+
       let destination: string;
       if (role === "admin") {
         const next =
@@ -158,12 +190,12 @@ export function LoginForm({
   }
 
   return (
-    <HeritageAuthCard>
-      <div className="auth-entrance-item auth-d1 space-y-2 text-center">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-3xl">
+    <HeritageAuthCard compact>
+      <div className="auth-entrance-item auth-d1 space-y-1 text-center">
+        <h1 className="font-display text-xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-2xl">
           {resolvedTitle}
         </h1>
-        <p className="text-sm leading-relaxed text-white/85">
+        <p className="text-xs leading-snug text-white/85 sm:text-sm">
           {resolvedDescription}
         </p>
       </div>
@@ -177,10 +209,10 @@ export function LoginForm({
         <div className="h-px flex-1 bg-white/30" />
       </div>
 
-      <form className="auth-entrance-item auth-d3 space-y-4" onSubmit={handleSubmit}>
-        <label className="block space-y-1.5 text-sm" htmlFor="email">
+      <form className="auth-entrance-item auth-d3 space-y-2.5" onSubmit={handleSubmit}>
+        <label className="block space-y-1 text-sm" htmlFor="email">
           <span className="font-medium text-white">Email</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-3 py-2 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:px-4 sm:py-2.5">
             <input
               id="email"
               name="email"
@@ -200,9 +232,9 @@ export function LoginForm({
           </span>
         </label>
 
-        <label className="block space-y-1.5 text-sm" htmlFor="password">
+        <label className="block space-y-1 text-sm" htmlFor="password">
           <span className="font-medium text-white">Password</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-3 py-2 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:px-4 sm:py-2.5">
             <input
               id="password"
               name="password"
@@ -231,9 +263,18 @@ export function LoginForm({
           </span>
         </label>
 
+        {!error && noticeMessage ? (
+          <p
+            className="rounded-xl border border-sl-gold/50 bg-[rgba(7,20,40,0.45)] px-3 py-2 text-xs leading-snug text-white"
+            role="status"
+          >
+            {noticeMessage}
+          </p>
+        ) : null}
+
         {error ? (
           <p
-            className="rounded-xl border border-destructive/40 bg-destructive/15 px-4 py-3 text-sm text-white"
+            className="rounded-xl border border-destructive/40 bg-destructive/15 px-3 py-2 text-xs leading-snug text-white sm:text-sm"
             role="alert"
           >
             {error}
@@ -256,7 +297,7 @@ export function LoginForm({
           busy={isLoading}
           busyLabel="Signing in…"
           trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-          className="sl-btn-gold w-full rounded-xl py-3.5 text-sm font-semibold shadow-md"
+          className="sl-btn-gold w-full rounded-xl py-2.5 text-sm font-semibold shadow-md"
         >
           Sign In
         </BusyButton>

@@ -145,7 +145,7 @@ Domain / data (lib/domain/...)  ← editable content from database when configur
 |-----------|--------------|-----|------------|--------------|
 | **PANEL-M01** | Admin shell + sidebar | `/admin/*` | `app/admin/(shell)/layout.tsx` | `components/admin/admin-shell.tsx`, `admin-sidebar.tsx`, `nav-config.ts` |
 | **PANEL-M02** | Dashboard metrics | `/admin` | `app/admin/(shell)/page.tsx` | `components/admin/dashboard/*` |
-| **PANEL-M03** | Chapter list + create | `/admin/chapters` | `.../chapters/page.tsx` | `chapter-list-table.tsx`, `create-chapter-panel.tsx` |
+| **PANEL-M03** | Chapter list (edit, preview, archive) | `/admin/chapters` | `.../chapters/page.tsx` | `chapter-list-table.tsx` |
 | **PANEL-M04** | Chapter editor (metadata, sections, characters) | `/admin/chapters/[chapterId]` | `.../[chapterId]/page.tsx` | `chapter-management-editor.tsx` |
 | **PANEL-M05** | Learner preview of a chapter | `/admin/chapters/[chapterId]/preview` | `.../preview/page.tsx` | Same storybook stack as learner (`PANEL-B*`) |
 | **PANEL-M06** | Media library (upload, filter, bulk select) | `/admin/media` | `.../media/page.tsx` | `media-library.tsx`, `media-list-table.tsx` |
@@ -155,6 +155,7 @@ Domain / data (lib/domain/...)  ← editable content from database when configur
 | **PANEL-M10** | Review queue | `/admin/review` | `.../review/page.tsx` | `content-review-queue-panel.tsx` |
 | **PANEL-M11** | Analytics workspace | `/admin/analytics` | `.../analytics/page.tsx` | `analytics-workspace.tsx` |
 | **PANEL-M12** | Settings (site notices, author about) | `/admin/settings` | `.../settings/page.tsx` | Notice forms under `components/admin/` |
+| **PANEL-M13** | Learner account approval | `/admin/learners` | `.../learners/page.tsx` | `learner-accounts-table.tsx` |
 
 **Talking point:** Approving media (and linked sections) is what makes animations/illustrations appear for learners — draft content stays hidden.
 

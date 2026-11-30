@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/media", label: "Media", icon: Image },
   { href: "/admin/assessments", label: "Assessments", icon: ListChecks },
   { href: "/admin/review", label: "Review", icon: ClipboardCheck },
+  { href: "/admin/learners", label: "Learners", icon: Users },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];

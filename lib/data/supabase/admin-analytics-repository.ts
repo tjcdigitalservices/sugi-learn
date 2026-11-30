@@ -32,7 +32,8 @@ async function loadRawData(
   const { data: learners, error: learnersError } = await supabase
     .from("profiles")
     .select("id, display_name")
-    .eq("role", "learner");
+    .eq("role", "learner")
+    .eq("account_status", "approved");
 
   if (learnersError) {
     analyticsError("Unable to load learner profiles.");
@@ -129,6 +130,8 @@ async function loadRawData(
     correctOptionByQuestion.set(option.question_id, set);
   }
 
+  const approvedLearnerIds = new Set((learners ?? []).map((learner) => learner.id));
+
   return {
     chapters: (chapters ?? []).map((chapter) => ({
       id: chapter.id,
@@ -155,8 +158,11 @@ async function loadRawData(
           updatedAt: row.updated_at,
         };
       })
-      .filter((row): row is NonNullable<typeof row> => Boolean(row)),
-    attempts: (attemptRows ?? []).map((attempt) => {
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .filter((row) => approvedLearnerIds.has(row.learnerId)),
+    attempts: (attemptRows ?? [])
+      .filter((attempt) => approvedLearnerIds.has(attempt.profile_id))
+      .map((attempt) => {
       const assessment = assessmentById.get(attempt.assessment_id);
       return {
         id: attempt.id,

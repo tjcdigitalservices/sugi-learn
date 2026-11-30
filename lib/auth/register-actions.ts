@@ -47,6 +47,7 @@ async function ensureLearnerProfile(
     {
       id: userId,
       role: "learner",
+      account_status: "pending",
       ...(displayName ? { display_name: displayName } : {}),
     },
     { onConflict: "id" },

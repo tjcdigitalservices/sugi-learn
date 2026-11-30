@@ -70,8 +70,8 @@ export function MetricsGrid({ summary }: MetricsGridProps) {
           value={summary.learnerCount}
           detail={
             summary.learnerCount === 0
-              ? "No learner accounts yet"
-              : "Registered learner profiles"
+              ? "No approved learner accounts yet"
+              : "Approved accounts in analytics"
           }
         />
         <Metric

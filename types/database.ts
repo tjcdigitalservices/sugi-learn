@@ -11,6 +11,9 @@ export type ReviewStatus =
 
 export type UserRole = "learner" | "admin";
 
+/** Permanent learner accounts stay out of sign-in and analytics until an admin approves them. */
+export type LearnerAccountStatus = "pending" | "approved" | "rejected";
+
 export type SectionKind =
   | "introduction"
   | "story"
@@ -39,6 +42,7 @@ export interface Database {
           id: string;
           role: UserRole;
           display_name: string | null;
+          account_status: LearnerAccountStatus;
           created_at: string;
           updated_at: string;
         };
@@ -46,6 +50,7 @@ export interface Database {
           id: string;
           role?: UserRole;
           display_name?: string | null;
+          account_status?: LearnerAccountStatus;
           created_at?: string;
           updated_at?: string;
         };
@@ -53,6 +58,7 @@ export interface Database {
           id?: string;
           role?: UserRole;
           display_name?: string | null;
+          account_status?: LearnerAccountStatus;
           created_at?: string;
           updated_at?: string;
         };
@@ -544,6 +550,7 @@ export interface Database {
     Enums: {
       review_status: ReviewStatus;
       user_role: UserRole;
+      learner_account_status: LearnerAccountStatus;
       section_kind: SectionKind;
       media_kind: MediaKind;
       assessment_type: AssessmentType;

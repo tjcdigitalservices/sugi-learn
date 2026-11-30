@@ -27,9 +27,10 @@ Application authorization does **not** replace RLS. Both layers are enforced.
 
 1. **Guest start** — Landing CTA uses anonymous sign-in (`signInAnonymously`), then First/Last name on `/learn/onboarding`.
 2. **Pre-assessment once** — Chapters stay locked until pre-assessment is completed for that learner id.
-3. **Optional register** — `/register` upgrades a guest via service-role `auth.admin.updateUserById` (same auth user id → progress preserved, email confirmed immediately). New visitors without a guest session use `signUp`.
-4. **Sign in** — `/login` accepts learners and admins. Learners resume via smart routing (skip pre-assessment if already completed).
-5. **Save progress CTA** — Shown on learner home / header while the session is still anonymous.
+3. **Optional register** — `/register` upgrades a guest via service-role `auth.admin.updateUserById` (same auth user id → progress preserved, email confirmed immediately). New visitors without a guest session are created with the service role. The account is saved as **pending** and is not signed in.
+4. **Admin approval** — `/admin/learners` lists permanent learner accounts. An admin approves or rejects each one. Pending and rejected accounts cannot sign in and are excluded from learning analytics, so a duplicate registration is not counted until it is approved. Existing profiles stay approved. Guest (anonymous) sessions are not in this queue.
+5. **Sign in** — `/login` is learners only; `/admin/login` is administrators. Approved learners resume via smart routing (skip pre-assessment if already completed).
+6. **Save progress CTA** — Shown on learner home / header while the session is still anonymous.
 
 Requires **Anonymous Sign-Ins**, **Email** provider, and **`SUPABASE_SERVICE_ROLE_KEY`** (server only) for guest → account upgrade.
 
@@ -65,9 +66,9 @@ SUPABASE_SERVICE_ROLE_KEY=   # server/scripts only — never expose to browser
 ### Session lifecycle
 
 1. **Learner (guest):** Landing CTA → `signOut` + `signInAnonymously` → `/learn/onboarding` → continue path (pre-assessment or `/learn`)
-2. **Learner (register):** Guest `updateUser` or `signUp` → same continue path
-3. **Learner (returning):** `/login` → `signInWithPassword` → continue path (chapters if pre done)
-4. **Admin:** `/login` → `signInWithPassword` → `/admin`
+2. **Learner (register):** Guest upgrade or new account → `account_status = pending` → signed out until an admin approves
+3. **Learner (returning):** `/login` → `signInWithPassword` → blocked unless approved → continue path (chapters if pre done)
+4. **Admin:** `/admin/login` → `signInWithPassword` → `/admin`
 5. “Start as a different learner” clears the session and creates a new anonymous user
 
 Continue path: `lib/learner/continue-path.ts` → onboarding → pre-assessment (if needed) → `/learn`.
@@ -79,7 +80,7 @@ Continue path: `lib/learner/continue-path.ts` → onboarding → pre-assessment 
 | Store | Contents |
 |-------|----------|
 | `auth.users` | Email, password hash (Supabase-managed); anonymous until upgraded |
-| `public.profiles` | `role`, `display_name`, timestamps |
+| `public.profiles` | `role`, `display_name`, `account_status` (`pending` \| `approved` \| `rejected`), timestamps |
 
 New auth users receive a profile via `handle_new_user()` trigger with **`role = learner`**.
 

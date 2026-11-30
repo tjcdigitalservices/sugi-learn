@@ -14,22 +14,6 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const MIN_PASSWORD_LENGTH = 6;
 
-function mapClientAuthError(message: string): string {
-  const lower = message.toLowerCase();
-
-  if (lower.includes("already") || lower.includes("registered")) {
-    return "That email is already registered. Sign in instead.";
-  }
-  if (lower.includes("rate limit")) {
-    return "Too many email attempts. Wait a few minutes, then try again or sign in.";
-  }
-  if (lower.includes("same password") || lower.includes("different from the old")) {
-    return "That password was already used in a partial signup. Try a different password, or sign in if the account exists.";
-  }
-
-  return message || "Unable to create your account. Please try again.";
-}
-
 function splitDisplayName(displayName: string | null | undefined): {
   firstName: string;
   lastName: string;
@@ -59,6 +43,7 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [awaitingApproval, setAwaitingApproval] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -148,21 +133,14 @@ export function RegisterForm() {
           return;
         }
 
-        await supabase.auth.signOut({ scope: "local" });
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: trimmedEmail,
-          password,
-        });
-
-        if (signInError) {
-          setError(
-            "Account was saved, but sign-in failed. Try Sign in with the same email and password.",
-          );
-          setIsLoading(false);
-          return;
+        try {
+          await supabase.auth.signOut({ scope: "local" });
+        } catch {
+          // The approval gate still blocks sign-in until an admin approves.
         }
 
-        goToLearning();
+        setAwaitingApproval(true);
+        setIsLoading(false);
         return;
       }
 
@@ -190,26 +168,40 @@ export function RegisterForm() {
         return;
       }
 
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: trimmedEmail,
-        password,
-      });
-
-      if (signInError) {
-        setError(
-          mapClientAuthError(
-            "Account was saved, but sign-in failed. Try Sign in with the same email and password.",
-          ),
-        );
-        setIsLoading(false);
-        return;
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // The approval gate still blocks sign-in until an admin approves.
       }
 
-      goToLearning();
+      setAwaitingApproval(true);
+      setIsLoading(false);
     } catch {
       setError("Unable to create your account right now. Please try again.");
       setIsLoading(false);
     }
+  }
+
+  if (awaitingApproval) {
+    return (
+      <HeritageAuthCard>
+        <div className="space-y-3 text-center">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-3xl">
+            Waiting for approval
+          </h1>
+          <p className="text-sm leading-relaxed text-white/85">
+            Your account was saved. An administrator must approve it before you
+            can sign in. Until then it stays out of learning analytics.
+          </p>
+          <Link
+            href="/login"
+            className="inline-flex font-medium text-sl-gold-soft underline underline-offset-4"
+          >
+            Back to sign in
+          </Link>
+        </div>
+      </HeritageAuthCard>
+    );
   }
 
   return (
@@ -220,7 +212,8 @@ export function RegisterForm() {
         </h1>
         <p className="text-sm leading-relaxed text-white/85">
           Create an account with your name so you can return later and continue
-          chapters without retaking the Pre-Test.
+          chapters without retaking the Pre-Test. An administrator approves the
+          account before you can sign in.
         </p>
       </div>
 
