@@ -51,23 +51,23 @@ html:has(.auth-fit) body {
 }
 
 .auth-fit .auth-entrance__brand img {
-  width: 2.5rem !important;
-  height: 2.5rem !important;
+  width: 3.75rem !important;
+  height: 3.75rem !important;
 }
 
 .auth-fit .auth-entrance__brand .font-display {
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   line-height: 1.1;
 }
 
 @media (max-height: 700px) {
   .auth-fit .auth-entrance__brand img {
-    width: 2rem !important;
-    height: 2rem !important;
+    width: 3rem !important;
+    height: 3rem !important;
   }
 
   .auth-fit .auth-entrance__brand .font-display {
-    font-size: 1.15rem;
+    font-size: 1.3rem;
   }
 }
 

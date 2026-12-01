@@ -26,6 +26,7 @@ export function LearnerShell({
   const isAuthStylePage = pathname.startsWith("/learn/onboarding");
   const isBookView = isChapterBookView(pathname);
   const isChaptersIndex = pathname === "/learn/chapters";
+  const isAssessment = pathname.startsWith("/learn/assessment/");
 
   if (isAuthStylePage) {
     return <>{children}</>;
@@ -53,9 +54,11 @@ export function LearnerShell({
       />
       <main
         className={
-          isChaptersIndex
-            ? "flex-1 px-4 py-4 sm:px-6 sm:py-8"
-            : "flex-1 px-4 py-8 sm:px-6"
+          isAssessment
+            ? "flex-1 px-4 py-3 sm:px-6 sm:py-8"
+            : isChaptersIndex
+              ? "flex-1 px-4 py-4 sm:px-6 sm:py-8"
+              : "flex-1 px-4 py-8 sm:px-6"
         }
       >
         {children}

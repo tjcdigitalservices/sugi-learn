@@ -135,13 +135,13 @@ export function AssessmentQuestionPanel({
         </div>
 
         {promptImageUrl ? (
-          <div className="mx-auto w-full max-w-[13rem] overflow-hidden rounded-xl bg-white sm:max-w-xs md:max-w-sm">
+          <div className="mx-auto w-full max-w-[15rem] overflow-hidden rounded-xl bg-white [@media(max-height:740px)]:max-w-[7.5rem] sm:max-w-xs md:max-w-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={promptImageUrl}
               src={promptImageUrl}
               alt="Character to identify"
-              className="mx-auto h-auto w-full max-h-[13rem] object-contain sm:max-h-56 md:max-h-64"
+              className="mx-auto h-auto w-full max-h-[15rem] object-contain [@media(max-height:740px)]:max-h-[7.5rem] sm:max-h-56 md:max-h-64"
               loading="lazy"
               decoding="async"
             />
@@ -253,7 +253,7 @@ export function AssessmentQuestionPanel({
       </div>
 
       <HeritageWave
-        className={promptImageUrl ? "h-8 sm:h-12" : "h-12"}
+        className={promptImageUrl ? "h-6 sm:h-12" : "h-12"}
       />
     </article>
   );
