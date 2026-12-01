@@ -15,6 +15,7 @@ import { ReviewStatusBadge } from "@/components/admin/review-status-badge";
 import { REVIEW_STATUS_OPTIONS } from "@/lib/assessment-management/constants";
 import {
   deleteQuestionAction,
+  removeQuestionPromptImageAction,
   saveQuestionAction,
   uploadQuestionPromptImageAction,
 } from "@/lib/assessment-management/actions";
@@ -70,6 +71,7 @@ export function QuestionEditorCard({
     question.promptImagePath ?? "",
   );
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const pendingImagePath = useRef<string | null>(null);
   const [options, setOptions] = useState<QuestionOptionInput[]>(
     buildOptionsFromQuestion(question),
   );
@@ -85,8 +87,18 @@ export function QuestionEditorCard({
     setSourceReference(question.sourceReference ?? "");
     setChapterId(question.chapterId ?? "");
     setReviewStatus(question.reviewStatus);
-    setPromptImagePath(question.promptImagePath ?? "");
     setOptions(buildOptionsFromQuestion(question));
+    const savedImage = question.promptImagePath ?? "";
+    setPromptImagePath((current) => {
+      if (
+        pendingImagePath.current !== null &&
+        pendingImagePath.current !== savedImage
+      ) {
+        return pendingImagePath.current;
+      }
+      pendingImagePath.current = null;
+      return current === savedImage ? current : savedImage;
+    });
   }, [question]);
 
   function updateOption(index: number, patch: Partial<QuestionOptionInput>) {
@@ -179,6 +191,7 @@ export function QuestionEditorCard({
     const body = new FormData();
     body.set("file", file);
     body.set("questionId", question.id);
+    body.set("assessmentId", assessmentId);
 
     startTransition(async () => {
       const result = await uploadQuestionPromptImageAction(body);
@@ -186,15 +199,30 @@ export function QuestionEditorCard({
         setError(result.error);
         return;
       }
+      pendingImagePath.current = result.data.promptImagePath;
       setPromptImagePath(result.data.promptImagePath);
-      setSuccess("Photo ready. Save the question to keep it.");
+      setSuccess("Photo updated.");
+      onChanged();
     });
   }
 
   function handleRemoveImage() {
-    setPromptImagePath("");
-    setSuccess("Photo removed. Save the question to keep this change.");
     setError(null);
+    setSuccess(null);
+    startTransition(async () => {
+      const result = await removeQuestionPromptImageAction(
+        assessmentId,
+        question.id,
+      );
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      pendingImagePath.current = "";
+      setPromptImagePath("");
+      setSuccess("Photo removed.");
+      onChanged();
+    });
   }
 
   function handleDelete() {
@@ -325,12 +353,13 @@ export function QuestionEditorCard({
           <FormField
             label="Guess-who photo"
             htmlFor={`prompt-image-${question.id}`}
-            hint="Optional. Learners see this picture with the question. Save after you upload or remove it."
+            hint="Optional. Learners see this picture with the question. A new photo replaces the old one as soon as the upload finishes."
           >
             {resolveMediaUrl(promptImagePath || null) ? (
               <div className="mb-3 w-fit overflow-hidden rounded-lg border bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  key={promptImagePath}
                   src={resolveMediaUrl(promptImagePath) ?? undefined}
                   alt=""
                   className="h-auto max-h-40 w-auto max-w-[10rem] object-contain"

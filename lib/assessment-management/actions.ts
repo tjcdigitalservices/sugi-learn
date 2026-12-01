@@ -12,6 +12,7 @@ import {
   uploadMediaFile,
 } from "@/lib/media/storage";
 import { hasSupabaseConfig } from "@/lib/supabase/service";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 import {
   validateAssessmentMetadata,
   validateCreateQuestion,
@@ -149,6 +150,53 @@ export async function saveQuestionAction(
   }
 }
 
+function isQuestionId(value: string): boolean {
+  return /^[0-9a-f-]{36}$/i.test(value);
+}
+
+async function writeQuestionPromptImage(
+  assessmentId: string,
+  questionId: string,
+  nextPath: string | null,
+): Promise<void> {
+  const supabase = await getSupabaseServerClient();
+  const { data: existing, error: readError } = await supabase
+    .from("questions")
+    .select("prompt_image_path")
+    .eq("id", questionId)
+    .eq("assessment_id", assessmentId)
+    .maybeSingle();
+
+  if (readError || !existing) {
+    throw new Error("Question not found.");
+  }
+
+  const { error } = await supabase
+    .from("questions")
+    .update({ prompt_image_path: nextPath })
+    .eq("id", questionId)
+    .eq("assessment_id", assessmentId);
+
+  if (error) {
+    throw new Error("Unable to save the photo on this question.");
+  }
+
+  const previousPath = existing.prompt_image_path;
+  if (
+    previousPath &&
+    previousPath !== nextPath &&
+    previousPath.startsWith(MANAGED_PROMPT_IMAGE_PREFIX)
+  ) {
+    try {
+      await deleteMediaFile(previousPath);
+    } catch {
+      // The question already points at the new photo.
+    }
+  }
+
+  revalidateAssessment(assessmentId);
+}
+
 export async function uploadQuestionPromptImageAction(
   formData: FormData,
 ): Promise<AssessmentManagementActionResult<{ promptImagePath: string }>> {
@@ -156,11 +204,12 @@ export async function uploadQuestionPromptImageAction(
 
   const file = formData.get("file");
   const questionId = String(formData.get("questionId") ?? "").trim();
+  const assessmentId = String(formData.get("assessmentId") ?? "").trim();
 
   if (!(file instanceof File) || file.size === 0) {
     return { success: false, error: "Choose an image to upload." };
   }
-  if (!/^[0-9a-f-]{36}$/i.test(questionId)) {
+  if (!isQuestionId(questionId) || !isQuestionId(assessmentId)) {
     return { success: false, error: "Question is missing." };
   }
 
@@ -170,22 +219,39 @@ export async function uploadQuestionPromptImageAction(
   }
 
   try {
-    if (!hasSupabaseConfig()) {
-      return {
-        success: true,
-        data: { promptImagePath: await buildMockDataUrl(file) },
-      };
+    const promptImagePath = !hasSupabaseConfig()
+      ? await buildMockDataUrl(file)
+      : `${MANAGED_PROMPT_IMAGE_PREFIX}${questionId}/${randomUUID()}-${sanitizeFilename(file.name)}`;
+
+    if (hasSupabaseConfig()) {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      await uploadMediaFile({
+        storagePath: promptImagePath,
+        file: buffer,
+        contentType: file.type,
+      });
     }
 
-    const storagePath = `${MANAGED_PROMPT_IMAGE_PREFIX}${questionId}/${randomUUID()}-${sanitizeFilename(file.name)}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await uploadMediaFile({
-      storagePath,
-      file: buffer,
-      contentType: file.type,
-    });
+    await writeQuestionPromptImage(assessmentId, questionId, promptImagePath);
+    return { success: true, data: { promptImagePath } };
+  } catch (error) {
+    return { success: false, error: safeError(error) };
+  }
+}
 
-    return { success: true, data: { promptImagePath: storagePath } };
+export async function removeQuestionPromptImageAction(
+  assessmentId: string,
+  questionId: string,
+): Promise<AssessmentManagementActionResult<{ promptImagePath: null }>> {
+  await requireAdmin();
+
+  if (!isQuestionId(questionId) || !isQuestionId(assessmentId)) {
+    return { success: false, error: "Question is missing." };
+  }
+
+  try {
+    await writeQuestionPromptImage(assessmentId, questionId, null);
+    return { success: true, data: { promptImagePath: null } };
   } catch (error) {
     return { success: false, error: safeError(error) };
   }

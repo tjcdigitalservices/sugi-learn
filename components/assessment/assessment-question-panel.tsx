@@ -135,12 +135,13 @@ export function AssessmentQuestionPanel({
         </div>
 
         {promptImageUrl ? (
-          <div className="mx-auto w-fit max-w-full overflow-hidden rounded-xl bg-white">
+          <div className="mx-auto w-full max-w-[13rem] overflow-hidden rounded-xl bg-white sm:max-w-xs md:max-w-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              key={promptImageUrl}
               src={promptImageUrl}
               alt="Character to identify"
-              className="mx-auto h-auto w-auto max-h-[clamp(5.5rem,16svh,7rem)] max-w-[8.5rem] object-contain sm:max-h-56 sm:max-w-xs md:max-h-64 md:max-w-sm"
+              className="mx-auto h-auto w-full max-h-[13rem] object-contain sm:max-h-56 md:max-h-64"
               loading="lazy"
               decoding="async"
             />
