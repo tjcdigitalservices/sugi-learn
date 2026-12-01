@@ -1,6 +1,5 @@
 "use server";
 
-import { getCurrentAuth } from "@/lib/auth/session";
 import {
   createSupabaseServiceClient,
   hasSupabaseServiceConfig,
@@ -124,77 +123,8 @@ function validateRegisterInput(input: {
 }
 
 /**
- * Convert the current anonymous guest into a permanent email/password account
- * on the same auth user id (progress preserved). Uses the service role so we
- * can confirm email immediately — client updateUser cannot set a password on
- * an unverified anonymous user, which caused failed logins.
- */
-export async function upgradeGuestAccountAction(input: {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-}): Promise<RegisterActionResult> {
-  const validated = validateRegisterInput(input);
-  if ("error" in validated) {
-    return { success: false, error: validated.error };
-  }
-
-  const { email, password, displayName } = validated;
-  const auth = await getCurrentAuth();
-
-  if (!auth) {
-    return {
-      success: false,
-      error: "Start as a guest first, then save your progress.",
-    };
-  }
-
-  if (!auth.user.isAnonymous) {
-    return {
-      success: false,
-      error: "You already have an account. Sign in instead.",
-    };
-  }
-
-  if (!hasSupabaseServiceConfig()) {
-    return {
-      success: false,
-      error:
-        "Account upgrade is not configured yet. Ask an administrator to set SUPABASE_SERVICE_ROLE_KEY.",
-    };
-  }
-
-  const admin = createSupabaseServiceClient();
-  const { error } = await admin.auth.admin.updateUserById(auth.user.id, {
-    email,
-    password,
-    email_confirm: true,
-  });
-
-  if (error) {
-    return { success: false, error: mapAuthAdminError(error.message) };
-  }
-
-  try {
-    await assertPermanentEmailUser(auth.user.id, email);
-    await ensureLearnerProfile(auth.user.id, displayName);
-  } catch (verifyError) {
-    return {
-      success: false,
-      error:
-        verifyError instanceof Error
-          ? verifyError.message
-          : "Account upgrade did not finish. Please try again.",
-    };
-  }
-
-  return { success: true, displayName };
-}
-
-/**
- * Create a brand-new confirmed email/password learner (no guest session).
- * Avoids the email-confirmation wall that blocks immediate sign-in.
+ * Create a confirmed email/password learner.
+ * The profile stays pending until an administrator approves it.
  */
 export async function createLearnerAccountAction(input: {
   email: string;

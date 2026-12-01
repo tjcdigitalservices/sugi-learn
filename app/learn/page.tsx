@@ -3,8 +3,6 @@ import Link from "next/link";
 import { ChapterCoverGrid } from "@/components/learner/chapter-cover-grid";
 import { ContinueLearningButton } from "@/components/learner/continue-learning-button";
 import { OverallProgress } from "@/components/learner/overall-progress";
-import { SaveProgressPrompt } from "@/components/learner/save-progress-prompt";
-import { getCurrentAuth } from "@/lib/auth/session";
 import { isAssessmentLearnerReady } from "@/lib/domain/assessment-availability";
 import {
   getCurrentLearnerDisplayName,
@@ -13,19 +11,16 @@ import {
 } from "@/lib/domain/learner-progress";
 import { getPostAssessmentSession } from "@/lib/domain/post-assessment";
 import { getPreAssessmentSession } from "@/lib/domain/pre-assessment";
-import { hasSupabaseConfig } from "@/lib/supabase/service";
 
 /** PANEL-L01 — Learner home: greeting, progress, chapter covers (docs/PANEL_UI_CODE_MAP.md) */
 export default async function LearnHomePage() {
   const learnerId = await getCurrentLearnerId();
-  const [journey, displayName, preSession, postSession, auth] =
-    await Promise.all([
-      getLearnerJourneySummary(learnerId),
-      getCurrentLearnerDisplayName(),
-      getPreAssessmentSession(learnerId),
-      getPostAssessmentSession(learnerId),
-      hasSupabaseConfig() ? getCurrentAuth() : Promise.resolve(null),
-    ]);
+  const [journey, displayName, preSession, postSession] = await Promise.all([
+    getLearnerJourneySummary(learnerId),
+    getCurrentLearnerDisplayName(),
+    getPreAssessmentSession(learnerId),
+    getPostAssessmentSession(learnerId),
+  ]);
 
   const preAvailable = isAssessmentLearnerReady(
     preSession.assessment,
@@ -39,7 +34,6 @@ export default async function LearnHomePage() {
   const greeting = displayName
     ? `Welcome back, ${displayName}`
     : "Welcome to Suguidanon";
-  const isGuest = Boolean(auth?.user.isAnonymous);
 
   const introMessage = journey.allChaptersCompleted
     ? "You have finished every chapter. Revisit any animation freely, or take the Post-Test when you are ready."
@@ -60,8 +54,6 @@ export default async function LearnHomePage() {
           {introMessage}
         </p>
       </header>
-
-      <SaveProgressPrompt visible={isGuest} />
 
       <section className="sl-card p-6 sm:p-8">
         <OverallProgress

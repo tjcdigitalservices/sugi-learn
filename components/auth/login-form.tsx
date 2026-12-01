@@ -322,13 +322,6 @@ export function LoginForm({
         <p className="auth-entrance-item auth-d5 text-center text-xs text-white/80">
           New learner?{" "}
           <Link
-            href="/"
-            className="font-medium text-sl-gold-soft underline underline-offset-4"
-          >
-            Start as guest
-          </Link>
-          {" · "}
-          <Link
             href="/register"
             className="font-medium text-sl-gold-soft underline underline-offset-4"
           >

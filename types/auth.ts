@@ -6,7 +6,7 @@ export interface AppProfile {
   id: string;
   role: UserRole;
   displayName: string | null;
-  /** Permanent learners must be approved before sign-in. Admins and guests stay approved. */
+  /** Permanent learners must be approved before sign-in. */
   accountStatus: LearnerAccountStatus;
   createdAt: string;
   updatedAt: string;

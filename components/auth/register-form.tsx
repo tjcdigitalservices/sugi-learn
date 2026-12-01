@@ -1,38 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, Lock, User } from "lucide-react";
 
 import { HeritageAuthCard } from "@/components/auth/heritage-auth-shell";
 import { BusyButton } from "@/components/shared/busy-button";
-import {
-  createLearnerAccountAction,
-  upgradeGuestAccountAction,
-} from "@/lib/auth/register-actions";
+import { createLearnerAccountAction } from "@/lib/auth/register-actions";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const MIN_PASSWORD_LENGTH = 6;
-
-function splitDisplayName(displayName: string | null | undefined): {
-  firstName: string;
-  lastName: string;
-} {
-  const trimmed = displayName?.trim() ?? "";
-  if (!trimmed) {
-    return { firstName: "", lastName: "" };
-  }
-
-  const parts = trimmed.split(/\s+/);
-  if (parts.length === 1) {
-    return { firstName: parts[0], lastName: "" };
-  }
-
-  return {
-    firstName: parts[0],
-    lastName: parts.slice(1).join(" "),
-  };
-}
 
 export function RegisterForm() {
   const [firstName, setFirstName] = useState("");
@@ -44,48 +21,6 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [awaitingApproval, setAwaitingApproval] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function prefillGuestName() {
-      try {
-        const supabase = createSupabaseBrowserClient();
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        if (!user || cancelled) {
-          return;
-        }
-
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("display_name")
-          .eq("id", user.id)
-          .maybeSingle();
-
-        if (cancelled || !profile?.display_name) {
-          return;
-        }
-
-        const split = splitDisplayName(profile.display_name);
-        setFirstName((current) => current || split.firstName);
-        setLastName((current) => current || split.lastName);
-      } catch {
-        // Prefill is optional.
-      }
-    }
-
-    void prefillGuestName();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  function goToLearning() {
-    window.location.assign("/learn/continue");
-  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,50 +51,8 @@ export function RegisterForm() {
       email: trimmedEmail,
       password,
     };
-    const displayName = `${trimmedFirst} ${trimmedLast}`.replace(/\s+/g, " ").trim();
 
     try {
-      const supabase = createSupabaseBrowserClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (user?.is_anonymous) {
-        const upgrade = await upgradeGuestAccountAction(namePayload);
-
-        if (!upgrade.success) {
-          setError(upgrade.error);
-          setIsLoading(false);
-          return;
-        }
-
-        try {
-          await supabase.auth.signOut({ scope: "local" });
-        } catch {
-          // The approval gate still blocks sign-in until an admin approves.
-        }
-
-        setAwaitingApproval(true);
-        setIsLoading(false);
-        return;
-      }
-
-      if (user && !user.is_anonymous) {
-        const { error: nameError } = await supabase
-          .from("profiles")
-          .update({ display_name: displayName })
-          .eq("id", user.id);
-
-        if (nameError) {
-          setError("Unable to save your name. Please try again.");
-          setIsLoading(false);
-          return;
-        }
-
-        goToLearning();
-        return;
-      }
-
       const created = await createLearnerAccountAction(namePayload);
 
       if (!created.success) {
@@ -169,6 +62,7 @@ export function RegisterForm() {
       }
 
       try {
+        const supabase = createSupabaseBrowserClient();
         await supabase.auth.signOut({ scope: "local" });
       } catch {
         // The approval gate still blocks sign-in until an admin approves.
@@ -208,12 +102,11 @@ export function RegisterForm() {
     <HeritageAuthCard>
       <div className="auth-entrance-item auth-d1 space-y-2 text-center">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-3xl">
-          Save your progress
+          Create your account
         </h1>
         <p className="text-sm leading-relaxed text-white/85">
-          Create an account with your name so you can return later and continue
-          chapters without retaking the Pre-Test. An administrator approves the
-          account before you can sign in.
+          Sign up with your name and email. An administrator approves the
+          account before you can sign in and start learning.
         </p>
       </div>
 
@@ -382,16 +275,6 @@ export function RegisterForm() {
           className="font-medium text-sl-gold-soft underline underline-offset-4"
         >
           Sign in
-        </Link>
-      </p>
-
-      <p className="auth-entrance-item auth-d5 text-center text-xs text-white/75">
-        Prefer to keep exploring first?{" "}
-        <Link
-          href="/learn"
-          className="font-medium text-sl-gold-soft underline underline-offset-4"
-        >
-          Back to learning
         </Link>
       </p>
     </HeritageAuthCard>

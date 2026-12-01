@@ -12,13 +12,11 @@ export default async function LearnLayout({
   children: React.ReactNode;
 }) {
   let userLabel: string | null = null;
-  let isGuest = false;
   let postTestUnlocked = false;
 
   if (hasSupabaseConfig()) {
     const auth = await requireUser();
     userLabel = auth.profile.displayName ?? auth.user.email ?? "Learner";
-    isGuest = auth.user.isAnonymous;
 
     try {
       const learnerId = await getCurrentLearnerId();
@@ -31,11 +29,7 @@ export default async function LearnLayout({
   }
 
   return (
-    <LearnerShell
-      userLabel={userLabel}
-      isGuest={isGuest}
-      postTestUnlocked={postTestUnlocked}
-    >
+    <LearnerShell userLabel={userLabel} postTestUnlocked={postTestUnlocked}>
       {children}
     </LearnerShell>
   );

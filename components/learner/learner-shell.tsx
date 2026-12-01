@@ -7,7 +7,6 @@ import { LearnerHeader } from "@/components/learner/learner-header";
 interface LearnerShellProps {
   children: React.ReactNode;
   userLabel?: string | null;
-  isGuest?: boolean;
   postTestUnlocked?: boolean;
 }
 
@@ -19,7 +18,6 @@ function isChapterBookView(pathname: string): boolean {
 export function LearnerShell({
   children,
   userLabel,
-  isGuest = false,
   postTestUnlocked = false,
 }: LearnerShellProps) {
   const pathname = usePathname();
@@ -49,7 +47,6 @@ export function LearnerShell({
     <div className="flex min-h-screen flex-col bg-sl-cream font-body text-sl-ink">
       <LearnerHeader
         userLabel={userLabel}
-        isGuest={isGuest}
         postTestUnlocked={postTestUnlocked}
       />
       <main

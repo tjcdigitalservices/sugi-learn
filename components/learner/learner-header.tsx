@@ -37,14 +37,12 @@ function isNavItemActive(pathname: string, href: string, exact?: boolean): boole
 interface LearnerHeaderProps {
   userLabel?: string | null;
   focused?: boolean;
-  isGuest?: boolean;
   postTestUnlocked?: boolean;
 }
 
 export function LearnerHeader({
   userLabel,
   focused = false,
-  isGuest = false,
   postTestUnlocked = false,
 }: LearnerHeaderProps) {
   const pathname = usePathname();
@@ -147,14 +145,6 @@ export function LearnerHeader({
                   {userLabel}
                 </span>
               ) : null}
-              {isGuest ? (
-                <Link
-                  href="/register"
-                  className="whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium text-sl-gold transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sl-gold"
-                >
-                  Save progress
-                </Link>
-              ) : null}
               {userLabel ? (
                 <SignOutButton className="border-white/20 bg-transparent text-white hover:bg-white/10" />
               ) : null}
@@ -182,14 +172,6 @@ export function LearnerHeader({
               >
                 {userLabel}
               </span>
-            ) : null}
-            {isGuest ? (
-              <Link
-                href="/register"
-                className="whitespace-nowrap text-xs font-medium text-sl-gold transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sl-gold"
-              >
-                Save progress
-              </Link>
             ) : null}
             {userLabel ? (
               <SignOutButton className="border-white/20 bg-transparent text-white hover:bg-white/10" />
@@ -272,15 +254,6 @@ export function LearnerHeader({
                 <p className="mt-4 truncate px-3 text-xs text-white/60">
                   {userLabel}
                 </p>
-              ) : null}
-              {isGuest ? (
-                <Link
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="mt-2 rounded-md px-3 py-3 text-sm font-medium text-sl-gold transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sl-gold"
-                >
-                  Save progress
-                </Link>
               ) : null}
               {userLabel ? (
                 <div className="mt-2 px-3">

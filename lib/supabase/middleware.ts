@@ -119,7 +119,6 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user) {
-    // Learners start from the landing CTA (anonymous session), not /login.
     if (isLearnerRoute(pathname)) {
       return redirectWithCookies(supabaseResponse, new URL("/", request.url));
     }
@@ -151,8 +150,15 @@ export async function updateSession(request: NextRequest) {
     const onOnboarding = pathname.startsWith("/learn/onboarding");
     const isAnonymous = Boolean(user.is_anonymous);
 
+    if (isAnonymous) {
+      await supabase.auth.signOut({ scope: "local" });
+      return redirectWithCookies(
+        supabaseResponse,
+        new URL("/register", request.url),
+      );
+    }
+
     if (
-      !isAnonymous &&
       profile?.role === "learner" &&
       profile.accountStatus !== "approved"
     ) {
@@ -165,16 +171,19 @@ export async function updateSession(request: NextRequest) {
 
     if (!profile) {
       await supabase.from("profiles").upsert(
-        { id: user.id, role: "learner" },
+        { id: user.id, role: "learner", account_status: "pending" },
         { onConflict: "id" },
+      );
+      await supabase.auth.signOut({ scope: "local" });
+      return redirectWithCookies(
+        supabaseResponse,
+        loginNoticeUrl(request, "pending"),
       );
     }
 
-    const resolvedProfile = profile ?? (await fetchUserProfile(supabase, user.id));
-
     if (
-      resolvedProfile?.role === "learner" &&
-      learnerNeedsOnboarding(resolvedProfile.displayName) &&
+      profile.role === "learner" &&
+      learnerNeedsOnboarding(profile.displayName) &&
       !onOnboarding
     ) {
       return redirectWithCookies(
