@@ -35,36 +35,50 @@
   --auth-delay: 1.25s;
 }
 
-/* Login only: keep the mark small enough that the form fits the viewport. */
+/* Login: cover the visible screen (including mobile browser chrome) and do not scroll. */
+html:has(.auth-fit),
+html:has(.auth-fit) body {
+  height: 100%;
+  overflow: hidden;
+}
+
+.auth-fit {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  max-height: 100svh;
+  overflow: hidden;
+}
+
 .auth-fit .auth-entrance__brand img {
-  width: 2.75rem !important;
-  height: 2.75rem !important;
+  width: 2.5rem !important;
+  height: 2.5rem !important;
 }
 
 .auth-fit .auth-entrance__brand .font-display {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   line-height: 1.1;
 }
 
 @media (max-height: 700px) {
   .auth-fit .auth-entrance__brand img {
-    width: 2.25rem !important;
-    height: 2.25rem !important;
+    width: 2rem !important;
+    height: 2rem !important;
   }
 
   .auth-fit .auth-entrance__brand .font-display {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
   }
 }
 
-@media (min-height: 800px) {
+@media (min-width: 1024px) and (min-height: 800px) {
   .auth-fit .auth-entrance__brand img {
-    width: 4rem !important;
-    height: 4rem !important;
+    width: 3.5rem !important;
+    height: 3.5rem !important;
   }
 
   .auth-fit .auth-entrance__brand .font-display {
-    font-size: 1.875rem;
+    font-size: 1.75rem;
   }
 }
 
