@@ -99,12 +99,12 @@ export function RegisterForm() {
   }
 
   return (
-    <HeritageAuthCard>
-      <div className="auth-entrance-item auth-d1 space-y-2 text-center">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-3xl">
+    <HeritageAuthCard compact>
+      <div className="auth-entrance-item auth-d1 space-y-1 text-center">
+        <h1 className="font-display text-xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-2xl">
           Create your account
         </h1>
-        <p className="text-sm leading-relaxed text-white/85">
+        <p className="text-xs leading-snug text-white/85 sm:text-sm">
           Sign up with your name and email. An administrator approves the
           account before you can sign in and start learning.
         </p>
@@ -119,11 +119,11 @@ export function RegisterForm() {
         <div className="h-px flex-1 bg-white/30" />
       </div>
 
-      <form className="auth-entrance-item auth-d3 space-y-4" onSubmit={handleSubmit}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block space-y-1.5 text-sm" htmlFor="register-first-name">
+      <form className="auth-entrance-item auth-d3 space-y-2" onSubmit={handleSubmit}>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="block space-y-1 text-xs sm:text-sm" htmlFor="register-first-name">
             <span className="font-medium text-white">First name</span>
-            <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+            <span className="flex items-center gap-2 rounded-xl border border-white/40 bg-white/95 px-3 py-1.5 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:py-2">
               <input
                 id="register-first-name"
                 name="firstName"
@@ -144,9 +144,9 @@ export function RegisterForm() {
             </span>
           </label>
 
-          <label className="block space-y-1.5 text-sm" htmlFor="register-last-name">
+          <label className="block space-y-1 text-xs sm:text-sm" htmlFor="register-last-name">
             <span className="font-medium text-white">Last name</span>
-            <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+            <span className="flex items-center gap-2 rounded-xl border border-white/40 bg-white/95 px-3 py-1.5 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:py-2">
               <input
                 id="register-last-name"
                 name="lastName"
@@ -168,9 +168,9 @@ export function RegisterForm() {
           </label>
         </div>
 
-        <label className="block space-y-1.5 text-sm" htmlFor="register-email">
+        <label className="block space-y-1 text-xs sm:text-sm" htmlFor="register-email">
           <span className="font-medium text-white">Email</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-2 rounded-xl border border-white/40 bg-white/95 px-3 py-1.5 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:py-2">
             <input
               id="register-email"
               name="email"
@@ -190,9 +190,9 @@ export function RegisterForm() {
           </span>
         </label>
 
-        <label className="block space-y-1.5 text-sm" htmlFor="register-password">
+        <label className="block space-y-1 text-xs sm:text-sm" htmlFor="register-password">
           <span className="font-medium text-white">Password</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-2 rounded-xl border border-white/40 bg-white/95 px-3 py-1.5 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:py-2">
             <input
               id="register-password"
               name="password"
@@ -223,11 +223,11 @@ export function RegisterForm() {
         </label>
 
         <label
-          className="block space-y-1.5 text-sm"
+          className="block space-y-1 text-xs sm:text-sm"
           htmlFor="register-confirm-password"
         >
           <span className="font-medium text-white">Confirm password</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-2 rounded-xl border border-white/40 bg-white/95 px-3 py-1.5 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:py-2">
             <input
               id="register-confirm-password"
               name="confirmPassword"
@@ -262,7 +262,7 @@ export function RegisterForm() {
           busy={isLoading}
           busyLabel="Creating account…"
           trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-          className="sl-btn-gold w-full rounded-xl py-3.5 text-sm font-semibold shadow-md"
+          className="sl-btn-gold w-full rounded-xl py-2 text-sm font-semibold shadow-md sm:py-2.5"
         >
           Create account
         </BusyButton>
