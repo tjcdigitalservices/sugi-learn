@@ -63,7 +63,7 @@ export function HeritageAuthShell({
 
       <div
         className={cn(
-          "relative z-10 flex min-h-0 flex-1 flex-col",
+          "auth-fit-stage relative z-10 flex min-h-0 flex-1 flex-col",
           fitViewport
             ? "h-full px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:pb-16"
             : "min-h-dvh px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-8 lg:pb-20",

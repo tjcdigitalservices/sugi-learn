@@ -23,7 +23,7 @@ export default async function LearnerOnboardingPage() {
   }
 
   return (
-    <HeritageAuthShell layout="interactionLeft">
+    <HeritageAuthShell layout="interactionLeft" fitViewport>
       <LearnerOnboardingForm />
     </HeritageAuthShell>
   );

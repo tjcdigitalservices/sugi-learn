@@ -26,9 +26,9 @@ export function LearnerOnboardingForm() {
   }
 
   return (
-    <HeritageAuthCard>
-      <div className="auth-entrance-item auth-d1 space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sl-gold-soft">
+    <HeritageAuthCard compact>
+      <div className="auth-entrance-item auth-d1 space-y-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sl-gold-soft">
           Step 1 of 2
         </p>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25">
@@ -36,20 +36,20 @@ export function LearnerOnboardingForm() {
         </div>
       </div>
 
-      <div className="auth-entrance-item auth-d2 space-y-2 text-center">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-white drop-shadow-sm">
+      <div className="auth-entrance-item auth-d2 space-y-1 text-center">
+        <h1 className="font-display text-xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-2xl">
           Let&apos;s get to know you
         </h1>
-        <p className="text-sm leading-relaxed text-white/85">
+        <p className="text-xs leading-snug text-white/85 sm:text-sm">
           Enter your name to begin the assessment. Your name will appear on your
           results and report.
         </p>
       </div>
 
-      <form className="auth-entrance-item auth-d3 space-y-4" onSubmit={handleSubmit}>
-        <label className="block space-y-1.5 text-sm" htmlFor="firstName">
+      <form className="auth-entrance-item auth-d3 space-y-2.5" onSubmit={handleSubmit}>
+        <label className="block space-y-1 text-sm" htmlFor="firstName">
           <span className="font-medium text-white">First Name *</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-3 py-2 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:px-4 sm:py-2.5">
             <User
               className="h-4 w-4 shrink-0 text-sl-ink-muted"
               aria-hidden="true"
@@ -67,9 +67,9 @@ export function LearnerOnboardingForm() {
           </span>
         </label>
 
-        <label className="block space-y-1.5 text-sm" htmlFor="lastName">
+        <label className="block space-y-1 text-sm" htmlFor="lastName">
           <span className="font-medium text-white">Last Name *</span>
-          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-3 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)]">
+          <span className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-3 py-2 shadow-sm transition focus-within:border-sl-gold focus-within:shadow-[0_0_0_3px_rgba(209,165,58,0.25)] sm:px-4 sm:py-2.5">
             <User
               className="h-4 w-4 shrink-0 text-sl-ink-muted"
               aria-hidden="true"
@@ -101,7 +101,7 @@ export function LearnerOnboardingForm() {
           busy={isPending}
           busyLabel="Saving…"
           trailingIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-          className="sl-btn-gold w-full py-3.5 text-sm font-semibold shadow-md"
+          className="sl-btn-gold w-full rounded-xl py-2.5 text-sm font-semibold shadow-md"
         >
           Continue to Pre-Test
         </BusyButton>

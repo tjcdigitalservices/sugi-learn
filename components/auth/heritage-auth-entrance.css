@@ -82,6 +82,17 @@ html:has(.auth-fit) body {
   }
 }
 
+/* Short laptops: the desktop footer would cover the last field and button. */
+@media (max-height: 760px) {
+  .auth-fit footer {
+    display: none;
+  }
+
+  .auth-fit .auth-fit-stage {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
 @keyframes auth-entrance-rise {
   from {
     opacity: 0;
