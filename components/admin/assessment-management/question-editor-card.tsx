@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 
 import {
@@ -16,7 +16,10 @@ import { REVIEW_STATUS_OPTIONS } from "@/lib/assessment-management/constants";
 import {
   deleteQuestionAction,
   saveQuestionAction,
+  uploadQuestionPromptImageAction,
 } from "@/lib/assessment-management/actions";
+import { MEDIA_ACCEPT_ATTRIBUTE } from "@/lib/media/constants";
+import { resolveMediaUrl } from "@/lib/media/resolve-media-url";
 import type { AssessmentQuestion } from "@/types/assessment";
 import type { QuestionOptionInput } from "@/types/assessment-management";
 import type { ReviewStatus } from "@/types/review";
@@ -63,6 +66,10 @@ export function QuestionEditorCard({
   const [reviewStatus, setReviewStatus] = useState<ReviewStatus>(
     question.reviewStatus,
   );
+  const [promptImagePath, setPromptImagePath] = useState(
+    question.promptImagePath ?? "",
+  );
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [options, setOptions] = useState<QuestionOptionInput[]>(
     buildOptionsFromQuestion(question),
   );
@@ -78,6 +85,7 @@ export function QuestionEditorCard({
     setSourceReference(question.sourceReference ?? "");
     setChapterId(question.chapterId ?? "");
     setReviewStatus(question.reviewStatus);
+    setPromptImagePath(question.promptImagePath ?? "");
     setOptions(buildOptionsFromQuestion(question));
   }, [question]);
 
@@ -132,7 +140,7 @@ export function QuestionEditorCard({
       const result = await saveQuestionAction(assessmentId, question.id, {
         prompt,
         promptHiligaynon: promptHiligaynon.trim() ? promptHiligaynon.trim() : null,
-        promptImagePath: question.promptImagePath ?? null,
+        promptImagePath: promptImagePath.trim() ? promptImagePath.trim() : null,
         explanation: explanation.trim() ? explanation.trim() : null,
         explanationHiligaynon: explanationHiligaynon.trim()
           ? explanationHiligaynon.trim()
@@ -157,6 +165,36 @@ export function QuestionEditorCard({
       setSuccess("Question saved.");
       onChanged();
     });
+  }
+
+  function handleImageSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setError(null);
+    setSuccess(null);
+    const body = new FormData();
+    body.set("file", file);
+    body.set("questionId", question.id);
+
+    startTransition(async () => {
+      const result = await uploadQuestionPromptImageAction(body);
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      setPromptImagePath(result.data.promptImagePath);
+      setSuccess("Photo ready. Save the question to keep it.");
+    });
+  }
+
+  function handleRemoveImage() {
+    setPromptImagePath("");
+    setSuccess("Photo removed. Save the question to keep this change.");
+    setError(null);
   }
 
   function handleDelete() {
@@ -203,6 +241,11 @@ export function QuestionEditorCard({
               Question {questionIndex + 1}
             </span>
             <span className="block truncate font-medium">{question.prompt}</span>
+            {question.promptImagePath ? (
+              <span className="mt-1 inline-block text-xs font-medium text-muted-foreground">
+                Has a guess-who photo
+              </span>
+            ) : null}
           </span>
         </button>
 
@@ -277,6 +320,52 @@ export function QuestionEditorCard({
               onChange={(event) => setSourceReference(event.target.value)}
               className={formControlClassName}
             />
+          </FormField>
+
+          <FormField
+            label="Guess-who photo"
+            htmlFor={`prompt-image-${question.id}`}
+            hint="Optional. Learners see this picture with the question. Save after you upload or remove it."
+          >
+            {resolveMediaUrl(promptImagePath || null) ? (
+              <div className="mb-3 w-fit overflow-hidden rounded-lg border bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveMediaUrl(promptImagePath) ?? undefined}
+                  alt=""
+                  className="h-auto max-h-40 w-auto max-w-[10rem] object-contain"
+                />
+              </div>
+            ) : null}
+            <input
+              ref={imageInputRef}
+              id={`prompt-image-${question.id}`}
+              type="file"
+              accept={MEDIA_ACCEPT_ATTRIBUTE.illustration}
+              className="sr-only"
+              onChange={handleImageSelected}
+              disabled={isPending}
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={isPending}
+                className={buttonSecondaryClassName}
+                onClick={() => imageInputRef.current?.click()}
+              >
+                {promptImagePath ? "Replace photo" : "Upload photo"}
+              </button>
+              {promptImagePath ? (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  className={buttonDangerClassName}
+                  onClick={handleRemoveImage}
+                >
+                  Remove photo
+                </button>
+              ) : null}
+            </div>
           </FormField>
 
           <FormField label="Chapter association" htmlFor={`chapter-${question.id}`}>

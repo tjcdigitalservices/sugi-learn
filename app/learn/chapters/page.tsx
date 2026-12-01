@@ -20,7 +20,7 @@ export default async function ChaptersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-10">
+    <div className="mx-auto max-w-6xl space-y-4 pb-6 sm:space-y-8 sm:pb-10">
       <PageHeader
         title="Suguidanon (Epics) of Panay"
         description="Watch each chapter’s 2D animation. Finish a video to unlock the next chapter."
@@ -36,13 +36,17 @@ export default async function ChaptersPage() {
 
       <div className="flex flex-wrap gap-3">
         {journey.continueChapterId ? (
-          <ContinueLearningButton chapterId={journey.continueChapterId} />
+          <ContinueLearningButton
+            chapterId={journey.continueChapterId}
+            className="sl-btn-gold w-full justify-center sm:w-auto"
+          />
         ) : journey.allChaptersCompleted ? null : (
           <ContinueLearningButton
             chapterId={
               journey.chapters.find((chapter) => chapter.isUnlocked)?.id ?? null
             }
             label="Start Learning"
+            className="sl-btn-gold w-full justify-center sm:w-auto"
           />
         )}
       </div>

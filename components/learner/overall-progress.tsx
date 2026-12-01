@@ -13,11 +13,11 @@ export function OverallProgress({
     totalChapters > 0 ? Math.round((completedCount / totalChapters) * 100) : 0;
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
+    <div className="space-y-2 sm:space-y-3">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-sm font-medium">Overall progress</p>
-          <p className="text-2xl font-semibold tabular-nums">
+          <p className="text-base font-semibold tabular-nums sm:text-2xl">
             {completedCount} of {totalChapters} chapters completed
           </p>
         </div>

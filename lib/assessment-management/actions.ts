@@ -1,8 +1,17 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/lib/auth/session";
+import { sanitizeFilename, validateMediaFile } from "@/lib/media/validation";
+import {
+  buildMockDataUrl,
+  deleteMediaFile,
+  uploadMediaFile,
+} from "@/lib/media/storage";
+import { hasSupabaseConfig } from "@/lib/supabase/service";
 import {
   validateAssessmentMetadata,
   validateCreateQuestion,
@@ -13,6 +22,7 @@ import {
   createQuestion,
   deleteQuestion,
   getAssessmentForAdmin,
+  getAssessmentQuestionsForAdmin,
   listAssessmentsForAdmin,
   reorderQuestions,
   updateAssessmentMetadata,
@@ -35,6 +45,8 @@ function adminPaths(assessmentId: string) {
     "/admin",
   ] as const;
 }
+
+const MANAGED_PROMPT_IMAGE_PREFIX = "media/assessment-prompts/";
 
 function revalidateAssessment(assessmentId: string) {
   for (const path of adminPaths(assessmentId)) {
@@ -113,9 +125,67 @@ export async function saveQuestionAction(
   }
 
   try {
+    const existingQuestions = await getAssessmentQuestionsForAdmin(assessmentId);
+    const previousPath =
+      existingQuestions.find((item) => item.id === questionId)?.promptImagePath ??
+      null;
     const question = await updateQuestion(assessmentId, questionId, input);
+    const nextPath = question.promptImagePath;
+    if (
+      previousPath &&
+      previousPath !== nextPath &&
+      previousPath.startsWith(MANAGED_PROMPT_IMAGE_PREFIX)
+    ) {
+      try {
+        await deleteMediaFile(previousPath);
+      } catch {
+        // The question save already succeeded. A leftover file can be replaced later.
+      }
+    }
     revalidateAssessment(assessmentId);
     return { success: true, data: question };
+  } catch (error) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function uploadQuestionPromptImageAction(
+  formData: FormData,
+): Promise<AssessmentManagementActionResult<{ promptImagePath: string }>> {
+  await requireAdmin();
+
+  const file = formData.get("file");
+  const questionId = String(formData.get("questionId") ?? "").trim();
+
+  if (!(file instanceof File) || file.size === 0) {
+    return { success: false, error: "Choose an image to upload." };
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(questionId)) {
+    return { success: false, error: "Question is missing." };
+  }
+
+  const fileError = validateMediaFile("illustration", file);
+  if (fileError) {
+    return { success: false, error: fileError };
+  }
+
+  try {
+    if (!hasSupabaseConfig()) {
+      return {
+        success: true,
+        data: { promptImagePath: await buildMockDataUrl(file) },
+      };
+    }
+
+    const storagePath = `${MANAGED_PROMPT_IMAGE_PREFIX}${questionId}/${randomUUID()}-${sanitizeFilename(file.name)}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+    await uploadMediaFile({
+      storagePath,
+      file: buffer,
+      contentType: file.type,
+    });
+
+    return { success: true, data: { promptImagePath: storagePath } };
   } catch (error) {
     return { success: false, error: safeError(error) };
   }

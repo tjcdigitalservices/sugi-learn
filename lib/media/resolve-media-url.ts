@@ -10,7 +10,11 @@ export function resolveMediaUrl(storagePath: string | null): string | null {
 
   const trimmed = storagePath.trim();
 
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+  if (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("data:")
+  ) {
     return trimmed;
   }
 

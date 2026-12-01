@@ -8,6 +8,7 @@ import {
   type AssessmentLanguage,
 } from "@/lib/assessment/language";
 import { HeritageWave } from "@/components/brand/heritage-wave";
+import { resolveMediaUrl } from "@/lib/media/resolve-media-url";
 import { BusyButton } from "@/components/shared/busy-button";
 import { cn } from "@/lib/utils";
 import type { LearnerAssessmentQuestion } from "@/types/assessment";
@@ -55,13 +56,21 @@ export function AssessmentQuestionPanel({
 }: AssessmentQuestionPanelProps) {
   const groupName = `question-${question.id}`;
   const displayPrompt = resolveAssessmentPrompt(question, language);
+  const promptImageUrl = resolveMediaUrl(question.promptImagePath);
 
   return (
     <article
       aria-labelledby={`${groupName}-prompt`}
       className="sl-card relative mx-auto w-full max-w-2xl"
     >
-      <div className="space-y-6 px-5 py-7 sm:px-8">
+      <div
+        className={cn(
+          "px-5 sm:px-8",
+          promptImageUrl
+            ? "space-y-3 py-5 sm:space-y-6 sm:py-7"
+            : "space-y-6 py-7",
+        )}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-medium text-sl-ink-muted" aria-live="polite">
             Question {questionNumber} of {totalQuestions}
@@ -125,13 +134,13 @@ export function AssessmentQuestionPanel({
           />
         </div>
 
-        {question.promptImagePath ? (
-          <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl bg-white">
+        {promptImageUrl ? (
+          <div className="mx-auto w-fit max-w-full overflow-hidden rounded-xl bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={question.promptImagePath}
+              src={promptImageUrl}
               alt="Character to identify"
-              className="mx-auto max-h-64 w-full object-contain"
+              className="mx-auto h-auto w-auto max-h-[clamp(5.5rem,16svh,7rem)] max-w-[8.5rem] object-contain sm:max-h-56 sm:max-w-xs md:max-h-64 md:max-w-sm"
               loading="lazy"
               decoding="async"
             />
@@ -140,7 +149,12 @@ export function AssessmentQuestionPanel({
 
         <h1
           id={`${groupName}-prompt`}
-          className="font-display text-2xl font-semibold leading-snug tracking-tight text-sl-navy sm:text-3xl"
+          className={cn(
+            "font-display font-semibold leading-snug tracking-tight text-sl-navy",
+            promptImageUrl
+              ? "text-xl sm:text-3xl"
+              : "text-2xl sm:text-3xl",
+          )}
         >
           {displayPrompt}
         </h1>
@@ -155,7 +169,8 @@ export function AssessmentQuestionPanel({
               <label
                 key={option.id}
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 text-sm transition-colors",
+                  "flex cursor-pointer items-start gap-3 rounded-xl border px-4 text-sm transition-colors",
+                  promptImageUrl ? "py-2.5 sm:py-3.5" : "py-3.5",
                   "focus-within:ring-2 focus-within:ring-sl-gold",
                   isSelected
                     ? "border-sl-gold bg-sl-gold-soft/60"
@@ -236,7 +251,9 @@ export function AssessmentQuestionPanel({
         </footer>
       </div>
 
-      <HeritageWave className="h-12" />
+      <HeritageWave
+        className={promptImageUrl ? "h-8 sm:h-12" : "h-12"}
+      />
     </article>
   );
 }
